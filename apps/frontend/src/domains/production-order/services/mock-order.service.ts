@@ -1,0 +1,143 @@
+import {
+  ORDER_STATUS,
+  type CreateOrderPayload,
+  type ProductionOrder,
+  type UpdateOrderPayload,
+} from "../types/order.types";
+
+const MOCK_STORAGE_KEY = "sudu-ai-production-orders";
+
+const mockOrders: ProductionOrder[] = [
+  {
+    id: "ord-001",
+    orderNumber: "PO-000124",
+    productName: "Industrial Water Pump",
+    quantity: 120,
+    status: ORDER_STATUS.IN_PROGRESS,
+    dueDate: "2026-12-12",
+    createdAt: "2026-12-08T09:15:00.000Z",
+    updatedAt: "2026-12-09T10:30:00.000Z",
+  },
+  {
+    id: "ord-002",
+    orderNumber: "PO-000125",
+    productName: "Stainless Steel Valve",
+    quantity: 300,
+    status: ORDER_STATUS.PENDING,
+    dueDate: "2026-12-14",
+    createdAt: "2026-12-08T11:20:00.000Z",
+    updatedAt: "2026-12-08T11:20:00.000Z",
+  },
+  {
+    id: "ord-003",
+    orderNumber: "PO-000126",
+    productName: "Control Panel Assembly",
+    quantity: 45,
+    status: ORDER_STATUS.COMPLETED,
+    dueDate: "2026-12-08",
+    createdAt: "2026-12-05T08:00:00.000Z",
+    updatedAt: "2026-12-08T16:45:00.000Z",
+  },
+  {
+    id: "ord-004",
+    orderNumber: "PO-000127",
+    productName: "Hydraulic Connector",
+    quantity: 800,
+    status: ORDER_STATUS.IN_PROGRESS,
+    dueDate: "2026-12-10",
+    createdAt: "2026-12-07T13:10:00.000Z",
+    updatedAt: "2026-12-09T08:40:00.000Z",
+  },
+  {
+    id: "ord-005",
+    orderNumber: "PO-000128",
+    productName: "Motor Housing",
+    quantity: 160,
+    status: ORDER_STATUS.PENDING,
+    dueDate: "2026-12-18",
+    createdAt: "2026-12-09T07:30:00.000Z",
+    updatedAt: "2026-12-09T07:30:00.000Z",
+  },
+  {
+    id: "ord-006",
+    orderNumber: "PO-000129",
+    productName: "Pressure Sensor Unit",
+    quantity: 75,
+    status: ORDER_STATUS.PENDING,
+    dueDate: "2026-12-20",
+    createdAt: "2026-12-09T14:05:00.000Z",
+    updatedAt: "2026-12-09T14:05:00.000Z",
+  },
+];
+
+function wait(): Promise<void> {
+  return new Promise((resolve) => {
+    globalThis.setTimeout(resolve, 220);
+  });
+}
+
+function readOrders(): ProductionOrder[] {
+  const stored = globalThis.localStorage.getItem(MOCK_STORAGE_KEY);
+  if (!stored) return [...mockOrders];
+  const parsed = JSON.parse(stored) as ProductionOrder[];
+  return Array.isArray(parsed) ? parsed : [...mockOrders];
+}
+
+function saveOrders(orders: ProductionOrder[]): void {
+  globalThis.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(orders));
+}
+
+function nextOrderNumber(orders: ProductionOrder[]): string {
+  const numbers = orders
+    .map((order) => Number(order.orderNumber.replace("PO-", "")))
+    .filter(Number.isFinite);
+  const next = Math.max(129, ...numbers) + 1;
+  return `PO-${String(next).padStart(6, "0")}`;
+}
+
+export const mockOrderService = {
+  async list(): Promise<ProductionOrder[]> {
+    await wait();
+    return readOrders();
+  },
+
+  async create(payload: CreateOrderPayload): Promise<ProductionOrder> {
+    await wait();
+    const orders = readOrders();
+    const now = new Date().toISOString();
+    const created: ProductionOrder = {
+      id: `ord-${String(Date.now())}`,
+      orderNumber: nextOrderNumber(orders),
+      productName: payload.productName,
+      quantity: payload.quantity,
+      status: ORDER_STATUS.PENDING,
+      dueDate: payload.dueDate,
+      createdAt: now,
+      updatedAt: now,
+    };
+    saveOrders([created, ...orders]);
+    return created;
+  },
+
+  async updateStatus(
+    id: string,
+    payload: UpdateOrderPayload,
+  ): Promise<ProductionOrder> {
+    await wait();
+    const orders = readOrders();
+    const existing = orders.find((order) => order.id === id);
+    if (!existing) throw new Error("The requested order could not be found.");
+    const updated: ProductionOrder = {
+      ...existing,
+      status: payload.status,
+      updatedAt: new Date().toISOString(),
+    };
+    saveOrders(orders.map((order) => (order.id === id ? updated : order)));
+    return updated;
+  },
+
+  async health(): Promise<{ status: string }> {
+    await wait();
+    return { status: "ok" };
+  },
+};

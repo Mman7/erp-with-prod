@@ -1,0 +1,64 @@
+
+# Dependencies
+node_modules/
+
+# Build output
+**/dist/
+build/
+out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Cache
+.cache/
+.parcel-cache/
+.turbo/
+.eslintcache
+
+# Coverage
+coverage/
+
+# IDEs and editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+
+# Frameworks
+.next/
+.nuxt/
+.svelte-kit/
+.vercel/
+.angular/
+.tanstack/
+
+# Testing
+.nyc_output/
+
+# Optional package manager files
+# Uncomment if you don't want to track them
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
