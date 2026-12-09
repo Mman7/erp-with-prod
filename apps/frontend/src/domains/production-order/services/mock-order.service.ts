@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   ORDER_STATUS,
   type CreateOrderPayload,
@@ -6,6 +7,25 @@ import {
 } from "../types/order.types";
 
 const MOCK_STORAGE_KEY = "sudu-ai-production-orders";
+
+const storedOrderSchema = z.array(
+  z
+    .object({
+      id: z.string().min(1),
+      orderNumber: z.string().min(1),
+      productName: z.string().min(1),
+      quantity: z.number().int().positive(),
+      status: z.enum([
+        ORDER_STATUS.PENDING,
+        ORDER_STATUS.IN_PROGRESS,
+        ORDER_STATUS.COMPLETED,
+      ]),
+      dueDate: z.iso.date(),
+      createdAt: z.iso.datetime(),
+      updatedAt: z.iso.datetime(),
+    })
+    .strict(),
+);
 
 const mockOrders: ProductionOrder[] = [
   {
@@ -79,8 +99,17 @@ function wait(): Promise<void> {
 function readOrders(): ProductionOrder[] {
   const stored = globalThis.localStorage.getItem(MOCK_STORAGE_KEY);
   if (!stored) return [...mockOrders];
-  const parsed = JSON.parse(stored) as ProductionOrder[];
-  return Array.isArray(parsed) ? parsed : [...mockOrders];
+
+  try {
+    const persistedValue: unknown = JSON.parse(stored);
+    const parsedOrders = storedOrderSchema.safeParse(persistedValue);
+    if (parsedOrders.success) return parsedOrders.data;
+  } catch (error) {
+    console.warn("Ignoring invalid saved production orders.", error);
+  }
+
+  globalThis.localStorage.removeItem(MOCK_STORAGE_KEY);
+  return [...mockOrders];
 }
 
 function saveOrders(orders: ProductionOrder[]): void {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
 import Button from "@/components/ui/button/Button.vue";
 import Table from "@/components/ui/table/Table.vue";
 import TableHeader from "@/components/ui/table/TableHeader.vue";
@@ -11,10 +10,13 @@ import { getNextStatusAction, formatOrderDate } from "../utils/order.utils";
 import type { ProductionOrder } from "../types/order.types";
 import OrderStatusBadge from "./OrderStatusBadge.vue";
 
-const props = defineProps({
-  orders: { type: Array as PropType<ProductionOrder[]>, required: true },
-  updatingOrderId: { type: String as PropType<string | null>, default: null },
-});
+const props = withDefaults(
+  defineProps<{
+    orders: ProductionOrder[];
+    updatingOrderId?: string | null;
+  }>(),
+  { updatingOrderId: null },
+);
 const emit = defineEmits<{ updateStatus: [id: string] }>();
 
 function actionLabel(order: ProductionOrder): string | null {

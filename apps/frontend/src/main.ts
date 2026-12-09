@@ -1,8 +1,8 @@
 import { createPinia } from "pinia";
-import { createApp, type Component } from "vue";
+import { createApp } from "vue";
 import App from "./App.vue";
 import "./styles.css";
 
-createApp(App as Component)
+createApp(App)
   .use(createPinia())
   .mount("#app");

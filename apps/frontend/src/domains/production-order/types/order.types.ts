@@ -1,20 +1,39 @@
+import { z } from "zod";
+
 export const ORDER_STATUS = {
   PENDING: "PENDING",
   IN_PROGRESS: "IN_PROGRESS",
   COMPLETED: "COMPLETED",
 } as const;
 
-export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
+export const orderStatusSchema = z.enum([
+  ORDER_STATUS.PENDING,
+  ORDER_STATUS.IN_PROGRESS,
+  ORDER_STATUS.COMPLETED,
+]);
 
-export type ProductionOrder = {
-  id: string;
-  orderNumber: string;
-  productName: string;
-  quantity: number;
-  status: OrderStatus;
-  dueDate: string;
-  createdAt: string;
-  updatedAt: string;
+export type OrderStatus = z.infer<typeof orderStatusSchema>;
+
+export const productionOrderSchema = z
+  .object({
+    id: z.string().min(1),
+    orderNumber: z.string().min(1),
+    productName: z.string().min(1),
+    quantity: z.number().int().positive(),
+    status: orderStatusSchema,
+    dueDate: z.iso.date(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .strict();
+
+export type ProductionOrder = z.infer<typeof productionOrderSchema>;
+
+export type OrderSummary = {
+  total: number;
+  pending: number;
+  inProgress: number;
+  completed: number;
 };
 
 export type CreateOrderPayload = {

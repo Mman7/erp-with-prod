@@ -1,19 +1,7 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
+import type { OrderSummary } from "../types/order.types";
 
-type Summary = {
-  total: number;
-  pending: number;
-  inProgress: number;
-  completed: number;
-};
-
-defineProps({
-  summary: {
-    type: Object as PropType<Summary>,
-    required: true,
-  },
-});
+defineProps<{ summary: OrderSummary }>();
 </script>
 
 <template>

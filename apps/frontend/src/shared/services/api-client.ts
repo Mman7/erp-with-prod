@@ -1,8 +1,6 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
-import type {
-  ApiEnvelope,
-  ApiErrorShape,
-} from "@/domains/production-order/types/order.types";
+import type { ZodType } from "zod";
+import type { ApiErrorShape } from "@/domains/production-order/types/order.types";
 
 export class ApiError extends Error {
   readonly code?: string;
@@ -14,12 +12,28 @@ export class ApiError extends Error {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function getApiErrorDetails(
+  value: unknown,
+): { message: string; code?: string } | undefined {
+  if (!isRecord(value) || typeof value.message !== "string") {
+    return undefined;
+  }
+
+  return {
+    message: value.message,
+    ...(typeof value.code === "string" ? { code: value.code } : {}),
+  };
+}
+
 export function normalizeApiError(error: unknown): ApiError {
   if (error instanceof AxiosError) {
-    const responseData = error.response?.data as
-      Partial<ApiEnvelope<unknown>> | undefined;
-    if (typeof responseData?.message === "string") {
-      return new ApiError(responseData.message, responseData.code);
+    const responseError = getApiErrorDetails(error.response?.data);
+    if (responseError) {
+      return new ApiError(responseError.message, responseError.code);
     }
     if (error.response?.status === 404) {
       return new ApiError(
@@ -45,13 +59,30 @@ export const apiClient: AxiosInstance = axios.create({
   timeout: 15_000,
 });
 
-export function unwrapData<T>(response: { data: ApiEnvelope<T> }): T {
-  if (!response.data.success || typeof response.data.success !== "boolean") {
+export function unwrapData<T>(
+  response: { data: unknown },
+  dataSchema: ZodType<T>,
+): T {
+  const envelope: unknown = response.data;
+  if (
+    !isRecord(envelope) ||
+    envelope.success !== true ||
+    !("data" in envelope)
+  ) {
     throw new ApiError(
-      response.data.message ?? "The API returned an invalid response.",
+      getApiErrorDetails(envelope)?.message ??
+        "The API returned an invalid response.",
     );
   }
-  return response.data.data;
+
+  const parsedData = dataSchema.safeParse(envelope.data);
+  if (!parsedData.success) {
+    throw new ApiError(
+      "The API returned data in an unexpected format.",
+      "INVALID_RESPONSE",
+    );
+  }
+  return parsedData.data;
 }
 
 export function toApiErrorShape(error: unknown): ApiErrorShape {

@@ -1,14 +1,12 @@
 import { defineStore } from "pinia";
 import { orderService } from "../services/order.service";
 import { getNextStatus } from "../utils/order.utils";
-import {
-  normalizeApiError,
-  toApiErrorShape,
-} from "@/shared/services/api-client";
+import { toApiErrorShape } from "@/shared/services/api-client";
 import {
   ORDER_STATUS,
   type ApiErrorShape,
   type CreateOrderPayload,
+  type OrderSummary,
   type ProductionOrder,
 } from "../types/order.types";
 
@@ -35,12 +33,7 @@ export const useOrderStore = defineStore("production-orders", {
     statusFilter: "ALL",
   }),
   getters: {
-    summary(state): {
-      total: number;
-      pending: number;
-      inProgress: number;
-      completed: number;
-    } {
+    summary(state): OrderSummary {
       return {
         total: state.orders.length,
         pending: state.orders.filter(
@@ -75,7 +68,7 @@ export const useOrderStore = defineStore("production-orders", {
         this.orders = await orderService.list();
         return true;
       } catch (error) {
-        this.listError = toApiErrorShape(normalizeApiError(error));
+        this.listError = toApiErrorShape(error);
         return false;
       } finally {
         this.isLoading = false;
@@ -90,7 +83,7 @@ export const useOrderStore = defineStore("production-orders", {
         this.orders = [created, ...this.orders];
         return true;
       } catch (error) {
-        this.mutationError = toApiErrorShape(normalizeApiError(error));
+        this.mutationError = toApiErrorShape(error);
         return false;
       } finally {
         this.isCreating = false;
@@ -113,7 +106,7 @@ export const useOrderStore = defineStore("production-orders", {
         );
         return true;
       } catch (error) {
-        this.mutationError = toApiErrorShape(normalizeApiError(error));
+        this.mutationError = toApiErrorShape(error);
         return false;
       } finally {
         this.updatingOrderId = null;

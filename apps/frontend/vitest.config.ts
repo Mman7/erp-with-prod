@@ -11,6 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: "happy-dom",
-    exclude: ["dist/**", "node_modules/**"],
+    include: ["src/**/*.spec.{ts,tsx}"],
+    exclude: ["dist/**", "node_modules/**", "tests/e2e/**"],
   },
 });

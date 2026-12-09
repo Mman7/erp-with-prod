@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { getStatusLabel } from "../utils/order.utils";
 import { ORDER_STATUS, type OrderStatus } from "../types/order.types";
 
-const props = defineProps({
-  status: { type: String as PropType<OrderStatus>, required: true },
-});
+const props = defineProps<{ status: OrderStatus }>();
 
 function badgeClass(status: OrderStatus): string {
   if (status === ORDER_STATUS.PENDING)
