@@ -67,10 +67,23 @@ const codeQualityRules = {
   eqeqeq: ["error", "always"],
   curly: ["error", "all"],
   "no-console": ["warn", { allow: ["warn", "error"] }],
+  "no-implicit-coercion": "error",
+  "no-multi-assign": "error",
+  "no-sequences": "error",
+  "no-lone-blocks": "error",
+  "no-return-assign": "error",
+  "no-continue": "warn",
+  "no-labels": "error",
+  "no-bitwise": "error",
+  "object-shorthand": ["error", "always"],
+  "prefer-template": "error",
+  "dot-notation": "error",
+  yoda: ["error", "never"],
 };
 
 export default defineConfig([
   globalIgnores([
+    "eslint.config.mjs",
     "**/*.vue.js",
     "**/*.vue.ts",
     "**/*.vue.mjs",
@@ -117,6 +130,18 @@ export default defineConfig([
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": ["error", unusedVarsOptions],
       "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/explicit-function-return-type": [
+        "error",
+        {
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+          allowHigherOrderFunctions: true,
+        },
+      ],
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
+      ],
       "@typescript-eslint/ban-ts-comment": [
         "error",
         {
@@ -176,6 +201,11 @@ export default defineConfig([
         "constructor",
       ],
       "@typescript-eslint/no-confusing-void-expression": "error",
+      "@typescript-eslint/no-unnecessary-type-parameters": "error",
+      "@typescript-eslint/prefer-nullish-coalescing": "error",
+      "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/return-await": ["error", "in-try-catch"],
+      "@typescript-eslint/require-await": "error",
       "@typescript-eslint/ban-ts-comment": [
         "error",
         {
@@ -234,12 +264,18 @@ export default defineConfig([
     files: commonFiles,
     plugins: { sonarjs },
     rules: {
-      "sonarjs/cognitive-complexity": ["error", 15],
+      "sonarjs/cognitive-complexity": ["error", 10],
       "sonarjs/no-identical-functions": "error",
       "sonarjs/no-collapsible-if": "error",
       "sonarjs/no-redundant-boolean": "error",
       "sonarjs/no-gratuitous-expressions": "error",
       "sonarjs/no-duplicate-string": ["error", { threshold: 3 }],
+      "no-warning-comments": [
+        "warn",
+        { terms: ["TODO", "FIXME", "XXX"], location: "anywhere" },
+      ],
+      "default-case": "error",
+      "default-case-last": "error",
     },
   },
 

@@ -82,7 +82,7 @@ The architecture keeps the prototype straightforward to develop, test, and deplo
 - Work-center, machine, and operator scheduling.
 - Production routing and operation tracking.
 - Purchase orders, suppliers, and finance.
-- Authentication and role-based access control unless time permits.
+- JWT cookie authentication and protected dashboard APIs.
 - Actual AI inference or autonomous production decisions.
 - Microservices deployment infrastructure.
 
@@ -717,9 +717,9 @@ For this prototype:
 - Provide centralized server error handling.
 - Avoid exposing stack traces, secrets, or database paths in API responses.
 
-Authentication and authorization are not required by the minimum scope.
+Authentication is implemented with JWT cookies and protected backend order routes.
 
-If implemented, authorization must be enforced on the backend rather than only in the frontend.
+Authorization and role-based access are not required for this shared-dashboard assessment. Authorization must remain enforced on the backend rather than only in the frontend.
 
 ---
 

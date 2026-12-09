@@ -1,0 +1,51 @@
+import type { ErrorRequestHandler } from "express";
+import { env } from "../../config/env.js";
+import { AppError } from "../errors/app-error.js";
+
+function isMalformedJsonError(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError &&
+    Reflect.get(error, "status") === 400 &&
+    Reflect.get(error, "type") === "entity.parse.failed"
+  );
+}
+
+export const errorHandler: ErrorRequestHandler = (
+  error,
+  _request,
+  response,
+  next,
+): void => {
+  if (response.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (isMalformedJsonError(error)) {
+    response.status(400).json({
+      success: false,
+      message: "Request body must contain valid JSON",
+      code: "VALIDATION_ERROR",
+    });
+    return;
+  }
+
+  if (error instanceof AppError) {
+    response.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+      code: error.code,
+    });
+    return;
+  }
+
+  if (env.NODE_ENV !== "production") {
+    console.error(error);
+  }
+
+  response.status(500).json({
+    success: false,
+    message: "An unexpected error occurred",
+    code: "INTERNAL_ERROR",
+  });
+};

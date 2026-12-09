@@ -2,6 +2,10 @@
 # Dependencies
 node_modules/
 
+# Local SQLite databases
+*.db
+*.db-journal
+
 # Build output
 **/dist/
 build/

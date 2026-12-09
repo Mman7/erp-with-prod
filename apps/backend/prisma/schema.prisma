@@ -1,0 +1,39 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "sqlite"
+}
+
+enum OrderStatus {
+    PENDING
+    IN_PROGRESS
+    COMPLETED
+}
+
+model User {
+    id        String   @id @default(uuid())
+    email     String   @unique
+    password  String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([email])
+}
+
+model ProductionOrder {
+    id          String      @id @default(uuid())
+    orderNumber String      @unique
+    productName String
+    quantity    Int
+    status      OrderStatus @default(PENDING)
+    dueDate     DateTime
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+
+    @@index([status])
+    @@index([dueDate])
+    @@index([orderNumber])
+}
