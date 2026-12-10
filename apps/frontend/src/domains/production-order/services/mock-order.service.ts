@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   ORDER_STATUS,
   type CreateOrderPayload,
+  type OrderListQuery,
+  type OrderListResult,
   type ProductionOrder,
   type UpdateOrderPayload,
 } from "../types/order.types";
@@ -125,9 +127,40 @@ function nextOrderNumber(orders: ProductionOrder[]): string {
 }
 
 export const mockOrderService = {
-  async list(): Promise<ProductionOrder[]> {
+  async list(query: OrderListQuery): Promise<OrderListResult> {
     await wait();
-    return readOrders();
+    const search = query.search?.trim().toLowerCase();
+    const filtered = readOrders().filter((order) => {
+      const matchesSearch =
+        !search ||
+        order.orderNumber.toLowerCase().includes(search) ||
+        order.productName.toLowerCase().includes(search);
+      const matchesStatus =
+        !query.status ||
+        query.status === "ALL" ||
+        order.status === query.status;
+      return matchesSearch && matchesStatus;
+    });
+
+    const page = query.page;
+    const pageSize = query.pageSize;
+    const start = (page - 1) * pageSize;
+    return {
+      orders: filtered.slice(start, start + pageSize),
+      pagination: { page, pageSize, total: filtered.length },
+      summary: {
+        total: filtered.length,
+        pending: filtered.filter(
+          (order) => order.status === ORDER_STATUS.PENDING,
+        ).length,
+        inProgress: filtered.filter(
+          (order) => order.status === ORDER_STATUS.IN_PROGRESS,
+        ).length,
+        completed: filtered.filter(
+          (order) => order.status === ORDER_STATUS.COMPLETED,
+        ).length,
+      },
+    };
   },
 
   async create(payload: CreateOrderPayload): Promise<ProductionOrder> {

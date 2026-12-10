@@ -39,9 +39,15 @@ describe("production order store", () => {
     setActivePinia(createPinia());
   });
 
-  it("derives summary counts from order records", () => {
+  it("uses server-provided summary counts", () => {
     const store = useOrderStore();
     store.orders = orders;
+    store.summary = {
+      total: 2,
+      pending: 1,
+      inProgress: 0,
+      completed: 1,
+    };
     expect(store.summary).toEqual({
       total: 2,
       pending: 1,
@@ -50,13 +56,15 @@ describe("production order store", () => {
     });
   });
 
-  it("filters locally by status and search text", () => {
+  it("preserves server-list rows and query controls", () => {
     const store = useOrderStore();
     store.orders = orders;
     store.statusFilter = ORDER_STATUS.PENDING;
-    expect(store.filteredOrders).toHaveLength(1);
-    store.statusFilter = "ALL";
-    store.searchText = "control";
-    expect(store.filteredOrders[0]?.orderNumber).toBe("PO-000125");
+    store.searchText = "pump";
+    store.page = 2;
+    expect(store.filteredOrders).toEqual(orders);
+    expect(store.statusFilter).toBe(ORDER_STATUS.PENDING);
+    expect(store.searchText).toBe("pump");
+    expect(store.page).toBe(2);
   });
 });

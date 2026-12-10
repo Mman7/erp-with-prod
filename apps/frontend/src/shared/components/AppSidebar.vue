@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ClipboardList } from "lucide-vue-next";
+import { ClipboardList, LogOut } from "lucide-vue-next";
+
+defineProps<{ email?: string }>();
+const emit = defineEmits<{ logout: [] }>();
 </script>
 
 <template>
@@ -28,10 +31,18 @@ import { ClipboardList } from "lucide-vue-next";
         </a>
       </nav>
     </div>
-    <div
-      class="hidden border-t border-outline p-4 text-xs text-on-surface-variant lg:block"
-    >
-      Plant Operations
+    <div class="hidden border-t border-outline p-4 lg:block">
+      <p class="truncate text-xs text-on-surface-variant">
+        {{ email || "Plant Operations" }}
+      </p>
+      <button
+        type="button"
+        class="mt-3 flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm font-medium text-on-surface-variant hover:bg-surface-hover"
+        @click="emit('logout')"
+      >
+        <LogOut :size="16" aria-hidden="true" />
+        Sign out
+      </button>
     </div>
   </aside>
 </template>

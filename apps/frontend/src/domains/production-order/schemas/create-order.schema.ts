@@ -4,9 +4,12 @@ const calendarDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
-    const date = new Date(`${value}T00:00:00`);
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1));
     return (
-      !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === (month ?? 1) - 1 &&
+      date.getUTCDate() === day
     );
   }, "Enter a valid due date");
 

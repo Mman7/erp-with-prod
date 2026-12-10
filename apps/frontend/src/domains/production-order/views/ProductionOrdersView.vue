@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { Plus, Search } from "lucide-vue-next";
 import { toast, Toaster } from "vue-sonner";
 import Button from "@/components/ui/button/Button.vue";
@@ -15,6 +15,15 @@ import CreateOrderDialog from "../components/CreateOrderDialog.vue";
 const store = useOrderStore();
 const dialogRef = ref<{ resetAfterSuccess: () => void } | null>(null);
 const dialogOpen = ref(false);
+const pageSizeOption = ref(String(store.pageSize));
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+const pageSizeOptions = [
+  { label: "10", value: "10" },
+  { label: "20", value: "20" },
+  { label: "50", value: "50" },
+];
+
 const statusOptions = [
   { label: "All statuses", value: "ALL" },
   { label: "Pending", value: "PENDING" },
@@ -22,8 +31,42 @@ const statusOptions = [
   { label: "Completed", value: "COMPLETED" },
 ];
 
+const hasActiveFilters = computed(
+  () => Boolean(store.searchText.trim()) || store.statusFilter !== "ALL",
+);
+
+const listHeading = computed(() =>
+  hasActiveFilters.value
+    ? "Filtered production orders"
+    : "All production orders",
+);
+
+const pageRange = computed(() => {
+  if (store.pagination.total === 0) return "0 orders";
+  const start = (store.pagination.page - 1) * store.pagination.pageSize + 1;
+  const end = Math.min(
+    store.pagination.page * store.pagination.pageSize,
+    store.pagination.total,
+  );
+  return [start, "-", end, " of ", store.pagination.total].join("");
+});
+
 onMounted(() => {
   void store.fetchOrders();
+});
+
+onUnmounted(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
+
+watch(pageSizeOption, changePageSize);
+
+watch([() => store.searchText, () => store.statusFilter], () => {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    store.page = 1;
+    void store.fetchOrders();
+  }, 300);
 });
 
 async function createOrder(payload: CreateOrderFormValues): Promise<void> {
@@ -45,6 +88,29 @@ async function updateStatus(id: string): Promise<void> {
 function clearFilters(): void {
   store.searchText = "";
   store.statusFilter = "ALL";
+  store.page = 1;
+  void store.fetchOrders();
+}
+
+function previousPage(): void {
+  if (store.page <= 1) return;
+  store.page -= 1;
+  void store.fetchOrders();
+}
+
+function nextPage(): void {
+  const lastPage = Math.ceil(store.pagination.total / store.pageSize);
+  if (store.page >= lastPage) return;
+  store.page += 1;
+  void store.fetchOrders();
+}
+
+function changePageSize(value: string): void {
+  const pageSize = Number(value);
+  if (!Number.isInteger(pageSize) || pageSize === store.pageSize) return;
+  store.pageSize = pageSize;
+  store.page = 1;
+  void store.fetchOrders();
 }
 
 function openDialog(): void {
@@ -76,7 +142,7 @@ function openDialog(): void {
       </Button>
     </header>
 
-    <OrderSummary :summary="store.summary" />
+    <OrderSummary :summary="store.summary" :filtered="hasActiveFilters" />
 
     <section
       class="mt-6 overflow-hidden rounded-lg border border-outline bg-surface"
@@ -86,11 +152,11 @@ function openDialog(): void {
         class="flex min-h-16 flex-col items-start justify-between gap-4 border-b border-outline px-4 py-3 sm:flex-row sm:items-center lg:px-6"
       >
         <div class="flex items-center gap-2">
-          <h2 class="text-base font-semibold">All production orders</h2>
+          <h2 class="text-base font-semibold">{{ listHeading }}</h2>
           <span
             class="grid size-6 place-items-center rounded-md border border-outline bg-page-bg text-xs tabular-nums text-on-surface-variant"
             role="status"
-            >{{ store.filteredOrders.length }}</span
+            >{{ store.pagination.total }}</span
           >
         </div>
         <div class="flex w-full flex-wrap items-center gap-2 md:w-auto">
@@ -100,7 +166,7 @@ function openDialog(): void {
             ><Search :size="16" class="shrink-0" aria-hidden="true" /><Input
               v-model="store.searchText"
               type="search"
-              class="h-9 min-w-0 border-0 px-2 shadow-none focus-visible:ring-0"
+              class="h-9 min-w-0 border-0 bg-transparent px-2 shadow-none focus-visible:border-0 focus-visible:ring-0"
               placeholder="Search order ID or product..."
           /></label>
           <div class="w-full md:w-auto">
@@ -128,7 +194,7 @@ function openDialog(): void {
           Try again
         </Button>
       </div>
-      <template v-else-if="store.orders.length === 0">
+      <template v-else-if="store.pagination.total === 0 && !hasActiveFilters">
         <div
           class="flex min-h-55 flex-col items-center justify-center px-8 py-8 text-center"
         >
@@ -136,7 +202,7 @@ function openDialog(): void {
           <p>Create the first order to start tracking production.</p>
         </div>
       </template>
-      <template v-else-if="store.filteredOrders.length === 0">
+      <template v-else-if="store.pagination.total === 0 && hasActiveFilters">
         <div
           class="flex min-h-55 flex-col items-center justify-center px-8 py-8 text-center"
         >
@@ -152,6 +218,41 @@ function openDialog(): void {
         :updating-order-id="store.updatingOrderId"
         @update-status="updateStatus"
       />
+
+      <div
+        v-if="store.orders.length > 0"
+        class="flex min-h-14 flex-wrap items-center justify-between gap-3 border-t border-outline px-4 py-3 text-sm lg:px-6"
+      >
+        <p class="text-on-surface-variant tabular-nums">{{ pageRange }}</p>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="sr-only">Orders per page</span>
+            <Select
+              v-model="pageSizeOption"
+              :options="pageSizeOptions"
+              aria-label="Orders per page"
+              class="w-20"
+            />
+          </div>
+          <Button
+            variant="secondary"
+            :disabled="store.isLoading || store.page <= 1"
+            @click="previousPage"
+          >
+            Previous
+          </Button>
+          <Button
+            variant="secondary"
+            :disabled="
+              store.isLoading ||
+              store.page >= Math.ceil(store.pagination.total / store.pageSize)
+            "
+            @click="nextPage"
+          >
+            Next
+          </Button>
+        </div>
+      </div>
     </section>
 
     <CreateOrderDialog

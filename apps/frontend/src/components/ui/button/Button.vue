@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const props = defineProps<{
   variant?: "primary" | "secondary" | "ghost";
   size?: "default" | "icon";
+  type?: "button" | "submit" | "reset";
   class?: HTMLAttributes["class"];
 }>();
 
@@ -22,7 +23,7 @@ function buttonClass(): string {
 
 <template>
   <button
-    type="button"
+    :type="props.type ?? 'button'"
     :class="
       cn(buttonClass(), props.size === 'icon' && 'size-8 p-0', props.class)
     "

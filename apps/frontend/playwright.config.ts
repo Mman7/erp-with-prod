@@ -29,10 +29,19 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], browserName: "chromium" },
     },
   ],
-  webServer: {
-    command: "pnpm dev --host 127.0.0.1 --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command:
+        "pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=file:./test.db JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm db:migrate:deploy && pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=file:./test.db JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm dev",
+      url: "http://localhost:3300/api/health",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: "pnpm dev --host 127.0.0.1 --port 5173",
+      url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -163,6 +163,12 @@ describe("production orders", () => {
       .get("/api/orders?search=Pump&status=PENDING")
       .expect(200);
     expect(listed.body.data).toHaveLength(1);
+    expect(listed.body.summary).toEqual({
+      total: 1,
+      pending: 1,
+      inProgress: 0,
+      completed: 0,
+    });
 
     const stored = await prisma.productionOrder.findUnique({
       where: { id: created.body.data.id },

@@ -15,19 +15,18 @@ export const orderController = {
       success: true,
       data: result.items,
       pagination: result.pagination,
+      summary: result.summary,
     });
   },
 
   async create(request: Request, response: Response): Promise<void> {
     const input = createOrderSchema.parse(request.body);
     const order = await orderService.create(input);
-    response
-      .status(201)
-      .json({
-        success: true,
-        data: order,
-        message: "Order created successfully",
-      });
+    response.status(201).json({
+      success: true,
+      data: order,
+      message: "Order created successfully",
+    });
   },
 
   async updateStatus(request: Request, response: Response): Promise<void> {

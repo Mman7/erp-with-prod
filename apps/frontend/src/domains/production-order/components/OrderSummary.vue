@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OrderSummary } from "../types/order.types";
 
-defineProps<{ summary: OrderSummary }>();
+defineProps<{ summary: OrderSummary; filtered?: boolean }>();
 </script>
 
 <template>
@@ -13,7 +13,7 @@ defineProps<{ summary: OrderSummary }>();
       class="min-h-[84px] rounded-lg border border-outline bg-surface p-3 lg:p-4"
     >
       <p class="text-[13px] font-medium text-on-surface-variant">
-        Total orders
+        {{ filtered ? "Matching orders" : "Total orders" }}
       </p>
       <strong class="mt-1 block text-2xl leading-8 tabular-nums">{{
         summary.total

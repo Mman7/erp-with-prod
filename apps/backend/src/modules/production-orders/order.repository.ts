@@ -17,7 +17,7 @@ export const orderRepository = {
       ...(input.status ? { status: input.status } : {}),
     };
 
-    const [items, total] = await Promise.all([
+    const [items, total, statusCounts] = await Promise.all([
       prisma.productionOrder.findMany({
         where,
         skip: (input.page - 1) * input.pageSize,
@@ -25,9 +25,27 @@ export const orderRepository = {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       }),
       prisma.productionOrder.count({ where }),
+      prisma.productionOrder.groupBy({
+        by: ["status"],
+        where,
+        _count: { status: true },
+      }),
     ]);
 
-    return { items, total };
+    const summary = {
+      total,
+      pending: 0,
+      inProgress: 0,
+      completed: 0,
+    };
+    for (const count of statusCounts) {
+      if (count.status === "PENDING") summary.pending = count._count.status;
+      if (count.status === "IN_PROGRESS")
+        summary.inProgress = count._count.status;
+      if (count.status === "COMPLETED") summary.completed = count._count.status;
+    }
+
+    return { items, total, summary };
   },
 
   findById(id: string) {

@@ -36,6 +36,29 @@ export type OrderSummary = {
   completed: number;
 };
 
+export const paginationSchema = z
+  .object({
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type Pagination = z.infer<typeof paginationSchema>;
+
+export type OrderListQuery = {
+  search?: string;
+  status?: OrderStatus | "ALL";
+  page: number;
+  pageSize: number;
+};
+
+export type OrderListResult = {
+  orders: ProductionOrder[];
+  pagination: Pagination;
+  summary: OrderSummary;
+};
+
 export type CreateOrderPayload = {
   productName: string;
   quantity: number;

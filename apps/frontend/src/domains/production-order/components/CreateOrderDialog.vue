@@ -59,7 +59,10 @@ function setSelectedDate(date: DateValue | undefined): void {
   selectedDate.value = date
     ? new CalendarDate(date.year, date.month, date.day)
     : undefined;
-  form.dueDate = selectedDate.value?.toString() ?? "";
+  form.dueDate = selectedDate.value
+    ? `${String(selectedDate.value.year).padStart(4, "0")}-${String(selectedDate.value.month).padStart(2, "0")}-${String(selectedDate.value.day).padStart(2, "0")}`
+    : "";
+  if (errors.value.dueDate) delete errors.value.dueDate;
   datePickerOpen.value = false;
 }
 

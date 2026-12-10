@@ -3,10 +3,10 @@ import { orderService } from "../services/order.service";
 import { getNextStatus } from "../utils/order.utils";
 import { toApiErrorShape } from "@/shared/services/api-client";
 import {
-  ORDER_STATUS,
   type ApiErrorShape,
   type CreateOrderPayload,
   type OrderSummary,
+  type Pagination,
   type ProductionOrder,
 } from "../types/order.types";
 
@@ -19,6 +19,10 @@ type OrderStoreState = {
   mutationError: ApiErrorShape | null;
   searchText: string;
   statusFilter: "ALL" | ProductionOrder["status"];
+  page: number;
+  pageSize: number;
+  pagination: Pagination;
+  summary: OrderSummary;
 };
 
 export const useOrderStore = defineStore("production-orders", {
@@ -31,33 +35,14 @@ export const useOrderStore = defineStore("production-orders", {
     mutationError: null,
     searchText: "",
     statusFilter: "ALL",
+    page: 1,
+    pageSize: 20,
+    pagination: { page: 1, pageSize: 20, total: 0 },
+    summary: { total: 0, pending: 0, inProgress: 0, completed: 0 },
   }),
   getters: {
-    summary(state): OrderSummary {
-      return {
-        total: state.orders.length,
-        pending: state.orders.filter(
-          (order) => order.status === ORDER_STATUS.PENDING,
-        ).length,
-        inProgress: state.orders.filter(
-          (order) => order.status === ORDER_STATUS.IN_PROGRESS,
-        ).length,
-        completed: state.orders.filter(
-          (order) => order.status === ORDER_STATUS.COMPLETED,
-        ).length,
-      };
-    },
     filteredOrders(state): ProductionOrder[] {
-      const query = state.searchText.trim().toLowerCase();
-      return state.orders.filter((order) => {
-        const matchesStatus =
-          state.statusFilter === "ALL" || order.status === state.statusFilter;
-        const matchesQuery =
-          !query ||
-          order.orderNumber.toLowerCase().includes(query) ||
-          order.productName.toLowerCase().includes(query);
-        return matchesStatus && matchesQuery;
-      });
+      return state.orders;
     },
   },
   actions: {
@@ -65,7 +50,28 @@ export const useOrderStore = defineStore("production-orders", {
       this.isLoading = true;
       this.listError = null;
       try {
-        this.orders = await orderService.list();
+        const result = await orderService.list({
+          search: this.searchText,
+          status: this.statusFilter,
+          page: this.page,
+          pageSize: this.pageSize,
+        });
+        this.orders = result.orders;
+        this.pagination = result.pagination;
+        this.summary = result.summary;
+        if (
+          result.orders.length === 0 &&
+          result.pagination.total > 0 &&
+          this.page > 1
+        ) {
+          this.page = Math.ceil(
+            result.pagination.total / result.pagination.pageSize,
+          );
+          return await this.fetchOrders();
+        }
+        if (result.pagination.page !== this.page) {
+          this.page = result.pagination.page;
+        }
         return true;
       } catch (error) {
         this.listError = toApiErrorShape(error);
@@ -79,8 +85,8 @@ export const useOrderStore = defineStore("production-orders", {
       this.isCreating = true;
       this.mutationError = null;
       try {
-        const created = await orderService.create(payload);
-        this.orders = [created, ...this.orders];
+        await orderService.create(payload);
+        await this.fetchOrders();
         return true;
       } catch (error) {
         this.mutationError = toApiErrorShape(error);
@@ -98,12 +104,8 @@ export const useOrderStore = defineStore("production-orders", {
       this.updatingOrderId = id;
       this.mutationError = null;
       try {
-        const updated = await orderService.updateStatus(id, {
-          status: nextStatus,
-        });
-        this.orders = this.orders.map((item) =>
-          item.id === id ? updated : item,
-        );
+        await orderService.updateStatus(id, { status: nextStatus });
+        await this.fetchOrders();
         return true;
       } catch (error) {
         this.mutationError = toApiErrorShape(error);

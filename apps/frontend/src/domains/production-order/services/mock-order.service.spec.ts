@@ -18,9 +18,13 @@ describe("mock order service", () => {
       .spyOn(console, "warn")
       .mockImplementation(() => undefined);
 
-    const orders = await mockOrderService.list();
+    const result = await mockOrderService.list({
+      page: 1,
+      pageSize: 20,
+      status: "ALL",
+    });
 
-    expect(orders).toHaveLength(6);
+    expect(result.orders).toHaveLength(6);
     expect(globalThis.localStorage.getItem(storageKey)).toBeNull();
     expect(warning).toHaveBeenCalledOnce();
   });

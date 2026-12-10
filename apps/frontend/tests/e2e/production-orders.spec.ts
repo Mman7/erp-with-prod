@@ -5,11 +5,25 @@ test("production orders page is usable without viewport overflow", async ({
 }, testInfo) => {
   const runtimeErrors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") runtimeErrors.push(message.text());
+    if (
+      message.type() === "error" &&
+      message.text() !==
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ) {
+      runtimeErrors.push(message.text());
+    }
   });
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
 
-  await page.goto("/");
+  await page.goto("/login");
+
+  await page.getByRole("button", { name: "Create account" }).click();
+  const projectEmail = `e2e-${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
+  await page.getByLabel("Email").fill(projectEmail);
+  await page.getByLabel("Password").fill("password123");
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
 
   await expect(
     page.getByRole("heading", { name: "Production Orders", exact: true }),

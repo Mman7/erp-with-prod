@@ -58,11 +58,15 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export const orderService = {
-  async list(
-    input: OrderListInput,
-  ): Promise<{
+  async list(input: OrderListInput): Promise<{
     items: ProductionOrder[];
     pagination: { page: number; pageSize: number; total: number };
+    summary: {
+      total: number;
+      pending: number;
+      inProgress: number;
+      completed: number;
+    };
   }> {
     const result = await orderRepository.findMany(input);
     return {
@@ -72,6 +76,7 @@ export const orderService = {
         pageSize: input.pageSize,
         total: result.total,
       },
+      summary: result.summary,
     };
   },
 
