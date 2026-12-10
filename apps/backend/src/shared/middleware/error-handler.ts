@@ -17,6 +17,15 @@ function isMalformedJsonError(error: unknown): boolean {
   );
 }
 
+function getErrorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) {
+    return undefined;
+  }
+
+  const code: unknown = Reflect.get(error, "code");
+  return typeof code === "string" ? code : undefined;
+}
+
 export const errorHandler: ErrorRequestHandler = (
   error,
   _request,
@@ -58,6 +67,11 @@ export const errorHandler: ErrorRequestHandler = (
 
   if (env.NODE_ENV !== "production") {
     console.error(error);
+  } else {
+    console.error("Unhandled API error", {
+      name: error instanceof Error ? error.name : typeof error,
+      code: getErrorCode(error),
+    });
   }
 
   response.status(500).json({
