@@ -5,15 +5,14 @@
 
 A full-stack production order dashboard for manufacturing managers. It includes authenticated order creation, listing, editing, deletion, status transitions, validation, persistence, testing, and a responsive Vue 3 interface.
 
-## Demo credentials
+## Live demo account
 
-The seed script creates these accounts:
+Use this account for the deployed frontend:
 
 - Email: `demo@example.com`
-- Email: `planner@example.com`
-- Password: `password123` for both accounts
+- Password: `password123`
 
-Use one account to register or sign in and open the dashboard.
+The seed script also creates `planner@example.com` with the same password.
 
 ## Technology
 
