@@ -9,6 +9,11 @@ export const registerSchema = z
       .pipe(z.email())
       .transform((email) => email.toLowerCase()),
     password: z.string().min(8).max(128),
+    confirmPassword: z.string().min(8).max(128),
+  })
+  .refine((value) => value.confirmPassword === value.password, {
+    error: "Passwords do not match",
+    path: ["confirmPassword"],
   })
   .strict();
 

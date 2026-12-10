@@ -48,12 +48,15 @@ authRouter.get("/csrf", issueCsrfToken);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [email, password]
+ *             required: [email, password, confirmPassword]
  *             properties:
  *               email:
  *                 type: string
  *                 format: email
  *               password:
+ *                 type: string
+ *                 minLength: 8
+ *               confirmPassword:
  *                 type: string
  *                 minLength: 8
  *     responses:

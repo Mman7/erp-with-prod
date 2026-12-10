@@ -15,7 +15,11 @@ async function authenticatedAgent() {
     .post("/api/auth/register")
     .set("Origin", "http://localhost:5173")
     .set("X-CSRF-Token", csrfToken)
-    .send({ email: "test@example.com", password: "password123" })
+    .send({
+      email: "test@example.com",
+      password: "password123",
+      confirmPassword: "password123",
+    })
     .expect(201);
 
   return { agent, csrfToken };
@@ -30,7 +34,11 @@ describe("authentication", () => {
       .post("/api/auth/register")
       .set("Origin", "http://localhost:5173")
       .set("X-CSRF-Token", csrf.body.data.csrfToken)
-      .send({ email: "User@Example.com", password: "password123" })
+      .send({
+        email: "User@Example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      })
       .expect(201);
 
     expect(response.body.success).toBe(true);
@@ -44,6 +52,22 @@ describe("authentication", () => {
     expect(user?.password.startsWith("$2")).toBe(true);
   });
 
+  it("rejects mismatched confirmation passwords", async () => {
+    const agent = request.agent(app);
+    const csrf = await agent.get("/api/auth/csrf");
+
+    await agent
+      .post("/api/auth/register")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrf.body.data.csrfToken)
+      .send({
+        email: "mismatch@example.com",
+        password: "password123",
+        confirmPassword: "password456",
+      })
+      .expect(400);
+  });
+
   it("rejects duplicate emails", async () => {
     await authenticatedAgent();
     const agent = request.agent(app);
@@ -53,7 +77,11 @@ describe("authentication", () => {
       .post("/api/auth/register")
       .set("Origin", "http://localhost:5173")
       .set("X-CSRF-Token", csrf.body.data.csrfToken)
-      .send({ email: "TEST@example.com", password: "password123" })
+      .send({
+        email: "TEST@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      })
       .expect(409);
   });
 
@@ -122,7 +150,11 @@ describe("authentication", () => {
     await request(app)
       .post("/api/auth/register")
       .set("Origin", "http://localhost:5173")
-      .send({ email: "csrf@example.com", password: "password123" })
+      .send({
+        email: "csrf@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      })
       .expect(403);
   });
 
@@ -134,7 +166,11 @@ describe("authentication", () => {
       .post("/api/auth/register")
       .set("Origin", "http://malicious.example")
       .set("X-CSRF-Token", csrf.body.data.csrfToken)
-      .send({ email: "blocked@example.com", password: "password123" })
+      .send({
+        email: "blocked@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      })
       .expect(403);
   });
 
@@ -154,6 +190,7 @@ describe("authentication", () => {
         .send({
           email: `limited-${index}@example.com`,
           password: "password123",
+          confirmPassword: "password123",
         });
     }
 

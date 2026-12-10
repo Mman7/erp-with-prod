@@ -14,4 +14,5 @@ export type SafeUser = z.infer<typeof safeUserSchema>;
 export type AuthCredentials = {
   email: string;
   password: string;
+  confirmPassword?: string;
 };

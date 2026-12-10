@@ -11,6 +11,7 @@ const auth = useAuthStore();
 const mode = ref<"login" | "register">("login");
 const email = ref("");
 const password = ref("");
+const confirmPassword = ref("");
 const fieldError = ref<string | null>(null);
 
 const heading = computed(() =>
@@ -19,32 +20,54 @@ const heading = computed(() =>
 
 function switchMode(): void {
   mode.value = mode.value === "login" ? "register" : "login";
+  confirmPassword.value = "";
   auth.error = null;
   fieldError.value = null;
 }
 
 async function submit(): Promise<void> {
   fieldError.value = null;
+
+  if (mode.value === "login") {
+    const parsed = z
+      .object({
+        email: z.email("Enter a valid email address."),
+        password: z.string().min(1, "Enter your password."),
+      })
+      .safeParse({ email: email.value.trim(), password: password.value });
+
+    if (!parsed.success) {
+      fieldError.value =
+        parsed.error.issues[0]?.message ?? "Check your details.";
+      return;
+    }
+
+    if (await auth.login(parsed.data)) await router.replace("/");
+    return;
+  }
+
   const parsed = z
     .object({
       email: z.email("Enter a valid email address."),
-      password:
-        mode.value === "register"
-          ? z.string().min(8, "Password must be at least 8 characters.")
-          : z.string().min(1, "Enter your password."),
+      password: z.string().min(8, "Password must be at least 8 characters."),
+      confirmPassword: z.string().min(1, "Confirm your password."),
     })
-    .safeParse({ email: email.value.trim(), password: password.value });
+    .refine((value) => value.confirmPassword === value.password, {
+      error: "Passwords do not match.",
+      path: ["confirmPassword"],
+    })
+    .safeParse({
+      email: email.value.trim(),
+      password: password.value,
+      confirmPassword: confirmPassword.value,
+    });
 
   if (!parsed.success) {
     fieldError.value = parsed.error.issues[0]?.message ?? "Check your details.";
     return;
   }
 
-  const success =
-    mode.value === "login"
-      ? await auth.login(parsed.data)
-      : await auth.register(parsed.data);
-  if (success) await router.replace("/");
+  if (await auth.register(parsed.data)) await router.replace("/");
 }
 </script>
 
@@ -93,6 +116,16 @@ async function submit(): Promise<void> {
               :placeholder="
                 mode === 'login' ? 'Your password' : 'At least 8 characters'
               "
+            />
+          </label>
+          <label v-if="mode === 'register'" class="block text-sm font-medium">
+            Confirm password
+            <Input
+              v-model="confirmPassword"
+              class="mt-2"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Repeat your password"
             />
           </label>
         </div>
