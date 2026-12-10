@@ -1,7 +1,8 @@
 import { afterAll, beforeEach } from "vitest";
 
 process.env.NODE_ENV ??= "test";
-process.env.DATABASE_URL ??= "file:./test.db";
+process.env.DATABASE_URL ??=
+  "postgresql://postgres:postgres@localhost:5432/sudu_ai_test?schema=public";
 process.env.JWT_SECRET ??= "test-secret-that-is-at-least-32-characters";
 process.env.JWT_ISSUER ??= "sudu-ai";
 process.env.JWT_AUDIENCE ??= "sudu-ai-api";

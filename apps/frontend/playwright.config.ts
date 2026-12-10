@@ -32,7 +32,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=file:./test.db JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm db:migrate:deploy && pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=file:./test.db JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm dev",
+        "pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sudu_ai_test?schema=public JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm db:migrate:deploy && pnpm --filter @sudu-ai/backend exec cross-env NODE_ENV=test DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sudu_ai_test?schema=public JWT_SECRET=test-secret-that-is-at-least-32-characters FRONTEND_URL=http://localhost:5173 pnpm dev",
       url: "http://localhost:3300/api/health",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

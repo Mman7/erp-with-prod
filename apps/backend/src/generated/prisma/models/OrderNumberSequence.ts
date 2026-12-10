@@ -948,6 +948,7 @@ export type OrderNumberSequenceCreateManyArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many OrderNumberSequences.
    */
   data: Prisma.OrderNumberSequenceCreateManyInput | Prisma.OrderNumberSequenceCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -966,6 +967,7 @@ export type OrderNumberSequenceCreateManyAndReturnArgs<ExtArgs extends runtime.T
    * The data used to create many OrderNumberSequences.
    */
   data: Prisma.OrderNumberSequenceCreateManyInput | Prisma.OrderNumberSequenceCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**

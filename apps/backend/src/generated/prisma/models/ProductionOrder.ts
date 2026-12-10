@@ -532,6 +532,7 @@ export type ProductionOrderCreateOrConnectWithoutCreatedByInput = {
 
 export type ProductionOrderCreateManyCreatedByInputEnvelope = {
   data: Prisma.ProductionOrderCreateManyCreatedByInput | Prisma.ProductionOrderCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
 }
 
 export type ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput = {
@@ -1355,6 +1356,7 @@ export type ProductionOrderCreateManyArgs<ExtArgs extends runtime.Types.Extensio
    * The data used to create many ProductionOrders.
    */
   data: Prisma.ProductionOrderCreateManyInput | Prisma.ProductionOrderCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1373,6 +1375,7 @@ export type ProductionOrderCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many ProductionOrders.
    */
   data: Prisma.ProductionOrderCreateManyInput | Prisma.ProductionOrderCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
