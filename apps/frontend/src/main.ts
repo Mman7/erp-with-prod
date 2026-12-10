@@ -5,6 +5,7 @@ import App from "./App.vue";
 import AuthView from "@/domains/auth/views/AuthView.vue";
 import AppShell from "@/shared/components/AppShell.vue";
 import { useAuthStore } from "@/domains/auth/stores/auth.store";
+import "vue-sonner/style.css";
 import "./styles.css";
 
 const pinia = createPinia();

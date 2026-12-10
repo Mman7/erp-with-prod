@@ -80,6 +80,16 @@ test("production orders page is usable without viewport overflow", async ({
     .getByRole("button", { name: "Create order", exact: true })
     .click();
 
+  const createdToast = page.locator('[data-sonner-toast]', {
+    hasText: "Production order created.",
+  });
+  await expect(createdToast).toBeVisible();
+  await expect(createdToast).toHaveCSS("position", "absolute");
+  await expect(createdToast).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(createdToast.locator("[data-icon]")).toBeVisible();
   await expect(
     page
       .getByText("E2E Hydraulic Pump", { exact: true })
