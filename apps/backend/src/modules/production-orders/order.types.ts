@@ -11,6 +11,10 @@ export type ProductionOrder = {
   dueDate: string;
   createdAt: string;
   updatedAt: string;
+  createdBy: {
+    id: string;
+    email: string;
+  };
 };
 
 export type CreateOrderInput = {

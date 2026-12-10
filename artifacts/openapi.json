@@ -171,6 +171,48 @@
             "description": "Order updated"
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Get a production order",
+        "responses": {
+          "200": {
+            "description": "Production order details"
+          },
+          "404": {
+            "description": "Order not found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Edit a production order",
+        "responses": {
+          "200": {
+            "description": "Order edited"
+          },
+          "409": {
+            "description": "Completed order cannot be edited"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Delete a pending production order",
+        "responses": {
+          "200": {
+            "description": "Order deleted"
+          },
+          "409": {
+            "description": "Order cannot be deleted in its current status"
+          }
+        }
       }
     },
     "/api/auth/csrf": {

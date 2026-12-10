@@ -43,6 +43,7 @@ export type ProductionOrderMinAggregateOutputType = {
   dueDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  createdById: string | null
 }
 
 export type ProductionOrderMaxAggregateOutputType = {
@@ -54,6 +55,7 @@ export type ProductionOrderMaxAggregateOutputType = {
   dueDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  createdById: string | null
 }
 
 export type ProductionOrderCountAggregateOutputType = {
@@ -65,6 +67,7 @@ export type ProductionOrderCountAggregateOutputType = {
   dueDate: number
   createdAt: number
   updatedAt: number
+  createdById: number
   _all: number
 }
 
@@ -86,6 +89,7 @@ export type ProductionOrderMinAggregateInputType = {
   dueDate?: true
   createdAt?: true
   updatedAt?: true
+  createdById?: true
 }
 
 export type ProductionOrderMaxAggregateInputType = {
@@ -97,6 +101,7 @@ export type ProductionOrderMaxAggregateInputType = {
   dueDate?: true
   createdAt?: true
   updatedAt?: true
+  createdById?: true
 }
 
 export type ProductionOrderCountAggregateInputType = {
@@ -108,6 +113,7 @@ export type ProductionOrderCountAggregateInputType = {
   dueDate?: true
   createdAt?: true
   updatedAt?: true
+  createdById?: true
   _all?: true
 }
 
@@ -206,6 +212,7 @@ export type ProductionOrderGroupByOutputType = {
   dueDate: Date
   createdAt: Date
   updatedAt: Date
+  createdById: string
   _count: ProductionOrderCountAggregateOutputType | null
   _avg: ProductionOrderAvgAggregateOutputType | null
   _sum: ProductionOrderSumAggregateOutputType | null
@@ -240,6 +247,8 @@ export type ProductionOrderWhereInput = {
   dueDate?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
+  createdById?: Prisma.StringFilter<"ProductionOrder"> | string
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type ProductionOrderOrderByWithRelationInput = {
@@ -251,6 +260,8 @@ export type ProductionOrderOrderByWithRelationInput = {
   dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  createdBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type ProductionOrderWhereUniqueInput = Prisma.AtLeast<{
@@ -265,6 +276,8 @@ export type ProductionOrderWhereUniqueInput = Prisma.AtLeast<{
   dueDate?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
+  createdById?: Prisma.StringFilter<"ProductionOrder"> | string
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "orderNumber">
 
 export type ProductionOrderOrderByWithAggregationInput = {
@@ -276,6 +289,7 @@ export type ProductionOrderOrderByWithAggregationInput = {
   dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
   _count?: Prisma.ProductionOrderCountOrderByAggregateInput
   _avg?: Prisma.ProductionOrderAvgOrderByAggregateInput
   _max?: Prisma.ProductionOrderMaxOrderByAggregateInput
@@ -295,6 +309,7 @@ export type ProductionOrderScalarWhereWithAggregatesInput = {
   dueDate?: Prisma.DateTimeWithAggregatesFilter<"ProductionOrder"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProductionOrder"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProductionOrder"> | Date | string
+  createdById?: Prisma.StringWithAggregatesFilter<"ProductionOrder"> | string
 }
 
 export type ProductionOrderCreateInput = {
@@ -306,6 +321,7 @@ export type ProductionOrderCreateInput = {
   dueDate: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutProductionOrdersInput
 }
 
 export type ProductionOrderUncheckedCreateInput = {
@@ -317,6 +333,7 @@ export type ProductionOrderUncheckedCreateInput = {
   dueDate: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdById: string
 }
 
 export type ProductionOrderUpdateInput = {
@@ -328,6 +345,7 @@ export type ProductionOrderUpdateInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutProductionOrdersNestedInput
 }
 
 export type ProductionOrderUncheckedUpdateInput = {
@@ -339,6 +357,7 @@ export type ProductionOrderUncheckedUpdateInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ProductionOrderCreateManyInput = {
@@ -350,6 +369,7 @@ export type ProductionOrderCreateManyInput = {
   dueDate: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdById: string
 }
 
 export type ProductionOrderUpdateManyMutationInput = {
@@ -372,6 +392,17 @@ export type ProductionOrderUncheckedUpdateManyInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ProductionOrderListRelationFilter = {
+  every?: Prisma.ProductionOrderWhereInput
+  some?: Prisma.ProductionOrderWhereInput
+  none?: Prisma.ProductionOrderWhereInput
+}
+
+export type ProductionOrderOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type ProductionOrderCountOrderByAggregateInput = {
@@ -383,6 +414,7 @@ export type ProductionOrderCountOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ProductionOrderAvgOrderByAggregateInput = {
@@ -398,6 +430,7 @@ export type ProductionOrderMaxOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ProductionOrderMinOrderByAggregateInput = {
@@ -409,10 +442,53 @@ export type ProductionOrderMinOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ProductionOrderSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
+}
+
+export type ProductionOrderCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput> | Prisma.ProductionOrderCreateWithoutCreatedByInput[] | Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput | Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.ProductionOrderCreateManyCreatedByInputEnvelope
+  connect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+}
+
+export type ProductionOrderUncheckedCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput> | Prisma.ProductionOrderCreateWithoutCreatedByInput[] | Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput | Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.ProductionOrderCreateManyCreatedByInputEnvelope
+  connect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+}
+
+export type ProductionOrderUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput> | Prisma.ProductionOrderCreateWithoutCreatedByInput[] | Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput | Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.ProductionOrderCreateManyCreatedByInputEnvelope
+  set?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  disconnect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  delete?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  connect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  update?: Prisma.ProductionOrderUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.ProductionOrderUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.ProductionOrderUpdateManyWithWhereWithoutCreatedByInput | Prisma.ProductionOrderUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.ProductionOrderScalarWhereInput | Prisma.ProductionOrderScalarWhereInput[]
+}
+
+export type ProductionOrderUncheckedUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput> | Prisma.ProductionOrderCreateWithoutCreatedByInput[] | Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput | Prisma.ProductionOrderCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.ProductionOrderCreateManyCreatedByInputEnvelope
+  set?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  disconnect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  delete?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  connect?: Prisma.ProductionOrderWhereUniqueInput | Prisma.ProductionOrderWhereUniqueInput[]
+  update?: Prisma.ProductionOrderUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.ProductionOrderUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.ProductionOrderUpdateManyWithWhereWithoutCreatedByInput | Prisma.ProductionOrderUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.ProductionOrderScalarWhereInput | Prisma.ProductionOrderScalarWhereInput[]
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -427,6 +503,112 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
 
+export type ProductionOrderCreateWithoutCreatedByInput = {
+  id?: string
+  orderNumber: string
+  productName: string
+  quantity: number
+  status?: $Enums.OrderStatus
+  dueDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductionOrderUncheckedCreateWithoutCreatedByInput = {
+  id?: string
+  orderNumber: string
+  productName: string
+  quantity: number
+  status?: $Enums.OrderStatus
+  dueDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductionOrderCreateOrConnectWithoutCreatedByInput = {
+  where: Prisma.ProductionOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput>
+}
+
+export type ProductionOrderCreateManyCreatedByInputEnvelope = {
+  data: Prisma.ProductionOrderCreateManyCreatedByInput | Prisma.ProductionOrderCreateManyCreatedByInput[]
+}
+
+export type ProductionOrderUpsertWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.ProductionOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProductionOrderUpdateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedUpdateWithoutCreatedByInput>
+  create: Prisma.XOR<Prisma.ProductionOrderCreateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedCreateWithoutCreatedByInput>
+}
+
+export type ProductionOrderUpdateWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.ProductionOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProductionOrderUpdateWithoutCreatedByInput, Prisma.ProductionOrderUncheckedUpdateWithoutCreatedByInput>
+}
+
+export type ProductionOrderUpdateManyWithWhereWithoutCreatedByInput = {
+  where: Prisma.ProductionOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.ProductionOrderUpdateManyMutationInput, Prisma.ProductionOrderUncheckedUpdateManyWithoutCreatedByInput>
+}
+
+export type ProductionOrderScalarWhereInput = {
+  AND?: Prisma.ProductionOrderScalarWhereInput | Prisma.ProductionOrderScalarWhereInput[]
+  OR?: Prisma.ProductionOrderScalarWhereInput[]
+  NOT?: Prisma.ProductionOrderScalarWhereInput | Prisma.ProductionOrderScalarWhereInput[]
+  id?: Prisma.StringFilter<"ProductionOrder"> | string
+  orderNumber?: Prisma.StringFilter<"ProductionOrder"> | string
+  productName?: Prisma.StringFilter<"ProductionOrder"> | string
+  quantity?: Prisma.IntFilter<"ProductionOrder"> | number
+  status?: Prisma.EnumOrderStatusFilter<"ProductionOrder"> | $Enums.OrderStatus
+  dueDate?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"ProductionOrder"> | Date | string
+  createdById?: Prisma.StringFilter<"ProductionOrder"> | string
+}
+
+export type ProductionOrderCreateManyCreatedByInput = {
+  id?: string
+  orderNumber: string
+  productName: string
+  quantity: number
+  status?: $Enums.OrderStatus
+  dueDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductionOrderUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProductionOrderUncheckedUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProductionOrderUncheckedUpdateManyWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type ProductionOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -438,6 +620,8 @@ export type ProductionOrderSelect<ExtArgs extends runtime.Types.Extensions.Inter
   dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productionOrder"]>
 
 export type ProductionOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -449,6 +633,8 @@ export type ProductionOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productionOrder"]>
 
 export type ProductionOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -460,6 +646,8 @@ export type ProductionOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productionOrder"]>
 
 export type ProductionOrderSelectScalar = {
@@ -471,13 +659,25 @@ export type ProductionOrderSelectScalar = {
   dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdById?: boolean
 }
 
-export type ProductionOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderNumber" | "productName" | "quantity" | "status" | "dueDate" | "createdAt" | "updatedAt", ExtArgs["result"]["productionOrder"]>
+export type ProductionOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderNumber" | "productName" | "quantity" | "status" | "dueDate" | "createdAt" | "updatedAt" | "createdById", ExtArgs["result"]["productionOrder"]>
+export type ProductionOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type ProductionOrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type ProductionOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
 
 export type $ProductionOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProductionOrder"
-  objects: {}
+  objects: {
+    createdBy: Prisma.$UserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     orderNumber: string
@@ -487,6 +687,7 @@ export type $ProductionOrderPayload<ExtArgs extends runtime.Types.Extensions.Int
     dueDate: Date
     createdAt: Date
     updatedAt: Date
+    createdById: string
   }, ExtArgs["result"]["productionOrder"]>
   composites: {}
 }
@@ -881,6 +1082,7 @@ readonly fields: ProductionOrderFieldRefs;
  */
 export interface Prisma__ProductionOrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -918,6 +1120,7 @@ export interface ProductionOrderFieldRefs {
   readonly dueDate: Prisma.FieldRef<"ProductionOrder", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ProductionOrder", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProductionOrder", 'DateTime'>
+  readonly createdById: Prisma.FieldRef<"ProductionOrder", 'String'>
 }
     
 
@@ -934,6 +1137,10 @@ export type ProductionOrderFindUniqueArgs<ExtArgs extends runtime.Types.Extensio
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * Filter, which ProductionOrder to fetch.
    */
@@ -953,6 +1160,10 @@ export type ProductionOrderFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.E
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
+  /**
    * Filter, which ProductionOrder to fetch.
    */
   where: Prisma.ProductionOrderWhereUniqueInput
@@ -970,6 +1181,10 @@ export type ProductionOrderFindFirstArgs<ExtArgs extends runtime.Types.Extension
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * Filter, which ProductionOrder to fetch.
    */
@@ -1019,6 +1234,10 @@ export type ProductionOrderFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Ex
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
+  /**
    * Filter, which ProductionOrder to fetch.
    */
   where?: Prisma.ProductionOrderWhereInput
@@ -1066,6 +1285,10 @@ export type ProductionOrderFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * Filter, which ProductionOrders to fetch.
    */
@@ -1115,6 +1338,10 @@ export type ProductionOrderCreateArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
+  /**
    * The data needed to create a ProductionOrder.
    */
   data: Prisma.XOR<Prisma.ProductionOrderCreateInput, Prisma.ProductionOrderUncheckedCreateInput>
@@ -1146,6 +1373,10 @@ export type ProductionOrderCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many ProductionOrders.
    */
   data: Prisma.ProductionOrderCreateManyInput | Prisma.ProductionOrderCreateManyInput[]
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1160,6 +1391,10 @@ export type ProductionOrderUpdateArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * The data needed to update a ProductionOrder.
    */
@@ -1212,6 +1447,10 @@ export type ProductionOrderUpdateManyAndReturnArgs<ExtArgs extends runtime.Types
    * Limit how many ProductionOrders to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1226,6 +1465,10 @@ export type ProductionOrderUpsertArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * The filter to search for the ProductionOrder to update in case it exists.
    */
@@ -1252,6 +1495,10 @@ export type ProductionOrderDeleteArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
   /**
    * Filter which ProductionOrder to delete.
    */
@@ -1284,4 +1531,8 @@ export type ProductionOrderDefaultArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the ProductionOrder
    */
   omit?: Prisma.ProductionOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductionOrderInclude<ExtArgs> | null
 }

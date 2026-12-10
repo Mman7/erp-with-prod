@@ -4,12 +4,15 @@ import { authenticate } from "../../shared/middleware/authenticate.js";
 import { issueCsrfToken } from "../../shared/middleware/csrf.js";
 import { validateBody } from "../../shared/middleware/validate.js";
 import rateLimit from "express-rate-limit";
+import { env } from "../../config/env.js";
 import { authController } from "./auth.controller.js";
 import { loginSchema, registerSchema } from "./auth.validation.js";
 
 export const authRouter = Router();
 
 const authLimiter = rateLimit({
+  skip: () =>
+    env.NODE_ENV === "test" && process.env.ENABLE_RATE_LIMIT_TESTS !== "true",
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: "draft-8",

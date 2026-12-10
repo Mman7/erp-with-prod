@@ -126,6 +126,59 @@ describe("authentication", () => {
       .expect(403);
   });
 
+  it("rejects disallowed CORS origins on state-changing requests", async () => {
+    const agent = request.agent(app);
+    const csrf = await agent.get("/api/auth/csrf");
+
+    await agent
+      .post("/api/auth/register")
+      .set("Origin", "http://malicious.example")
+      .set("X-CSRF-Token", csrf.body.data.csrfToken)
+      .send({ email: "blocked@example.com", password: "password123" })
+      .expect(403);
+  });
+
+  it("rate limits repeated authentication requests", async () => {
+    process.env.ENABLE_RATE_LIMIT_TESTS = "true";
+    const limitedApp = createApp();
+    const agent = request.agent(limitedApp);
+    const csrf = await agent.get("/api/auth/csrf");
+
+    let limitedResponse: Awaited<ReturnType<typeof agent.post>> | undefined;
+
+    for (let index = 0; index < 21; index += 1) {
+      limitedResponse = await agent
+        .post("/api/auth/register")
+        .set("Origin", "http://localhost:5173")
+        .set("X-CSRF-Token", csrf.body.data.csrfToken)
+        .send({
+          email: `limited-${index}@example.com`,
+          password: "password123",
+        });
+    }
+
+    expect(limitedResponse?.status).toBe(429);
+    expect(limitedResponse?.body.code).toBe("RATE_LIMITED");
+    delete process.env.ENABLE_RATE_LIMIT_TESTS;
+  }, 20_000);
+
+  it("applies the baseline API rate limiter", async () => {
+    process.env.ENABLE_RATE_LIMIT_TESTS = "true";
+    const limitedApp = createApp();
+    let status = 200;
+    let body: Record<string, unknown> | undefined;
+
+    for (let index = 0; index < 302; index += 1) {
+      const response = await request(limitedApp).get("/api/health");
+      status = response.status;
+      body = response.body as Record<string, unknown>;
+    }
+
+    expect(status).toBe(429);
+    expect(body?.code).toBe("RATE_LIMIT_EXCEEDED");
+    delete process.env.ENABLE_RATE_LIMIT_TESTS;
+  });
+
   it("returns a validation error for malformed JSON", async () => {
     const response = await request(app)
       .post("/api/auth/register")
@@ -225,6 +278,227 @@ describe("production orders", () => {
       .set("X-CSRF-Token", csrfToken)
       .send({ status: "COMPLETED" })
       .expect(200);
+  });
+
+  it("allocates sequential order numbers and rejects mass assignment", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    for (const [index, productName] of ["Pump", "Valve", "Motor"].entries()) {
+      const created = await agent
+        .post("/api/orders")
+        .set("Origin", "http://localhost:5173")
+        .set("X-CSRF-Token", csrfToken)
+        .send({ productName, quantity: index + 1, dueDate: "2026-12-20" })
+        .expect(201);
+
+      expect(created.body.data.orderNumber).toBe(
+        `PO-${String(index + 1).padStart(6, "0")}`,
+      );
+    }
+
+    await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Unsafe fields",
+        quantity: 5,
+        dueDate: "2026-12-20",
+        status: "COMPLETED",
+        orderNumber: "PO-CUSTOM",
+        id: "client-id",
+      })
+      .expect(400);
+  });
+
+  it("enforces quantity limits and rejects oversized bodies", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Large pump",
+        quantity: 1_000_001,
+        dueDate: "2026-12-20",
+      })
+      .expect(400);
+
+    await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .set("Content-Type", "application/json")
+      .send(
+        JSON.stringify({
+          productName: "x".repeat(110_000),
+          quantity: 5,
+          dueDate: "2026-12-20",
+        }),
+      )
+      .expect(413)
+      .expect(({ body }) => {
+        expect(body.code).toBe("PAYLOAD_TOO_LARGE");
+        expect(body.message).not.toContain("stack");
+      });
+  });
+
+  it("allows only valid status transitions under concurrent requests", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    const created = await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Concurrent Motor",
+        quantity: 10,
+        dueDate: "2026-12-20",
+      })
+      .expect(201);
+
+    const responses = await Promise.all([
+      agent
+        .patch(`/api/orders/${created.body.data.id}`)
+        .set("Origin", "http://localhost:5173")
+        .set("X-CSRF-Token", csrfToken)
+        .send({ status: "IN_PROGRESS" }),
+      agent
+        .patch(`/api/orders/${created.body.data.id}`)
+        .set("Origin", "http://localhost:5173")
+        .set("X-CSRF-Token", csrfToken)
+        .send({ status: "IN_PROGRESS" }),
+    ]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      200, 400,
+    ]);
+
+    const stored = await prisma.productionOrder.findUnique({
+      where: { id: created.body.data.id },
+    });
+    expect(stored?.status).toBe("IN_PROGRESS");
+  });
+
+  it("rejects valid-format nonexistent IDs", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    await agent
+      .patch("/api/orders/00000000-0000-4000-8000-000000000000")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ status: "IN_PROGRESS" })
+      .expect(404);
+  });
+
+  it("gets, edits, and deletes orders according to status rules", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    const pending = await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Editable Pump",
+        quantity: 10,
+        dueDate: "2026-12-20",
+      })
+      .expect(201);
+
+    await agent
+      .get(`/api/orders/${pending.body.data.id}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.data.productName).toBe("Editable Pump");
+      });
+
+    await agent
+      .put(`/api/orders/${pending.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Edited Pump",
+        quantity: 25,
+        dueDate: "2026-12-21",
+        status: "COMPLETED",
+      })
+      .expect(400);
+
+    const edited = await agent
+      .put(`/api/orders/${pending.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ productName: "Edited Pump", quantity: 25, dueDate: "2026-12-21" })
+      .expect(200);
+    expect(edited.body.data.productName).toBe("Edited Pump");
+
+    await agent
+      .delete(`/api/orders/${pending.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .expect(200);
+
+    await agent.get(`/api/orders/${pending.body.data.id}`).expect(404);
+  });
+
+  it("rejects editing completed orders and deleting non-pending orders", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    const created = await agent
+      .post("/api/orders")
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ productName: "Status Pump", quantity: 10, dueDate: "2026-12-20" })
+      .expect(201);
+
+    await agent
+      .patch(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ status: "IN_PROGRESS" })
+      .expect(200);
+
+    await agent
+      .delete(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .expect(409);
+
+    await agent
+      .put(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Changed In Progress",
+        quantity: 15,
+        dueDate: "2026-12-22",
+      })
+      .expect(200);
+
+    await agent
+      .patch(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ status: "COMPLETED" })
+      .expect(200);
+
+    await agent
+      .put(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        productName: "Must Not Change",
+        quantity: 20,
+        dueDate: "2026-12-23",
+      })
+      .expect(409);
+
+    await agent
+      .delete(`/api/orders/${created.body.data.id}`)
+      .set("Origin", "http://localhost:5173")
+      .set("X-CSRF-Token", csrfToken)
+      .expect(409);
   });
 
   it("rejects unauthenticated access and malformed IDs", async () => {

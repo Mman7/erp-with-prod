@@ -27,3 +27,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type ProductionOrder = Prisma.ProductionOrderModel
+/**
+ * Model OrderNumberSequence
+ * 
+ */
+export type OrderNumberSequence = Prisma.OrderNumberSequenceModel

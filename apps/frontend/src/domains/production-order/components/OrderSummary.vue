@@ -20,40 +20,25 @@ defineProps<{ summary: OrderSummary; filtered?: boolean }>();
       }}</strong>
     </article>
     <article
-      class="min-h-[84px] rounded-lg border border-outline bg-surface p-3 lg:p-4"
+      class="min-h-[84px] rounded-lg border border-[#E7C98A] bg-[#FEF7E6] p-3 text-[#8A580F] lg:p-4"
     >
-      <p
-        class="flex items-center gap-2 text-[13px] font-medium text-on-surface-variant"
-      >
-        <span class="size-2 rounded-full bg-[#B7791F]" aria-hidden="true"></span
-        >Pending
-      </p>
+      <p class="text-[13px] font-medium">Pending</p>
       <strong class="mt-1 block text-2xl leading-8 tabular-nums">{{
         summary.pending
       }}</strong>
     </article>
     <article
-      class="min-h-[84px] rounded-lg border border-outline bg-surface p-3 lg:p-4"
+      class="min-h-[84px] rounded-lg border border-[#B8CEE8] bg-[#EFF6FF] p-3 text-[#1E4E8C] lg:p-4"
     >
-      <p
-        class="flex items-center gap-2 text-[13px] font-medium text-on-surface-variant"
-      >
-        <span class="size-2 rounded-full bg-[#2864B4]" aria-hidden="true"></span
-        >In progress
-      </p>
+      <p class="text-[13px] font-medium">In progress</p>
       <strong class="mt-1 block text-2xl leading-8 tabular-nums">{{
         summary.inProgress
       }}</strong>
     </article>
     <article
-      class="min-h-[84px] rounded-lg border border-outline bg-surface p-3 lg:p-4"
+      class="min-h-[84px] rounded-lg border border-[#A7D7C2] bg-[#ECFDF5] p-3 text-[#11664A] lg:p-4"
     >
-      <p
-        class="flex items-center gap-2 text-[13px] font-medium text-on-surface-variant"
-      >
-        <span class="size-2 rounded-full bg-[#16805D]" aria-hidden="true"></span
-        >Completed
-      </p>
+      <p class="text-[13px] font-medium">Completed</p>
       <strong class="mt-1 block text-2xl leading-8 tabular-nums">{{
         summary.completed
       }}</strong>

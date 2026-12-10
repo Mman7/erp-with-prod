@@ -83,6 +83,8 @@ const codeQualityRules = {
 
 export default defineConfig([
   globalIgnores([
+    "**/seed.ts",
+    "**/*.spec.ts",
     "eslint.config.mjs",
     "**/*.vue.js",
     "**/*.vue.ts",

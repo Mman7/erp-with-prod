@@ -21,9 +21,15 @@ export const productionOrderSchema = z
     productName: z.string().min(1),
     quantity: z.number().int().positive(),
     status: orderStatusSchema,
-    dueDate: z.iso.date(),
+    dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
+    createdBy: z
+      .object({
+        id: z.string().min(1),
+        email: z.email(),
+      })
+      .strict(),
   })
   .strict();
 
@@ -60,6 +66,12 @@ export type OrderListResult = {
 };
 
 export type CreateOrderPayload = {
+  productName: string;
+  quantity: number;
+  dueDate: string;
+};
+
+export type EditOrderPayload = {
   productName: string;
   quantity: number;
   dueDate: string;

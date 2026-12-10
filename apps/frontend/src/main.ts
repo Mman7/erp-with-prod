@@ -18,6 +18,13 @@ const router = createRouter({
   ],
 });
 
+globalThis.addEventListener("app:unauthenticated", () => {
+  const auth = useAuthStore(pinia);
+  auth.user = null;
+  auth.sessionRestored = true;
+  void router.replace("/login");
+});
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore(pinia);
   await auth.restoreSession();

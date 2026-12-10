@@ -17,7 +17,15 @@ const calendarDateSchema = z
 export const createOrderSchema = z
   .object({
     productName: z.string().trim().min(1).max(120),
-    quantity: z.number().int().positive(),
+    quantity: z.number().int().positive().max(1_000_000),
+    dueDate: calendarDateSchema,
+  })
+  .strict();
+
+export const editOrderSchema = z
+  .object({
+    productName: z.string().trim().min(1).max(120),
+    quantity: z.number().int().positive().max(1_000_000),
     dueDate: calendarDateSchema,
   })
   .strict();
@@ -44,5 +52,6 @@ export const orderListSchema = z
   .strict();
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+export type EditOrderInput = z.infer<typeof editOrderSchema>;
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
 export type OrderListInput = z.infer<typeof orderListSchema>;

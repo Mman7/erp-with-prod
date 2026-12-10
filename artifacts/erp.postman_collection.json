@@ -1,11 +1,11 @@
 {
   "item": [
     {
-      "id": "cc1b1487-fea3-4fe1-9f4e-d87f99f3e4c2",
+      "id": "1b887a4b-44d2-4661-aafb-da9fa11cbe70",
       "name": "api",
       "item": [
         {
-          "id": "d4cc9821-62cf-4c26-bfc0-652ddd36e290",
+          "id": "3c569b27-3552-485e-a3e2-79419eb2ea21",
           "name": "Check API health",
           "request": {
             "name": "Check API health",
@@ -26,7 +26,7 @@
           },
           "response": [
             {
-              "id": "228bcfe1-8f76-4db6-aaea-59062bd93ade",
+              "id": "c43ed132-a5d3-493a-8bff-4ad0339af88e",
               "name": "API is healthy",
               "originalRequest": {
                 "url": {
@@ -62,11 +62,11 @@
           }
         },
         {
-          "id": "fd76e545-3fcb-46eb-b6f7-b73728365f9c",
+          "id": "e6d8452b-cfaa-4e72-81a1-25c2d8534b68",
           "name": "orders",
           "item": [
             {
-              "id": "cef3b413-5618-4434-a42b-15e322b60adc",
+              "id": "a9ca27d5-b6d9-417d-a853-76a099e7b5f9",
               "name": "List production orders",
               "request": {
                 "name": "List production orders",
@@ -124,7 +124,7 @@
               },
               "response": [
                 {
-                  "id": "f2381570-337f-4f1f-a770-2dfb85fae7cb",
+                  "id": "004dbea4-ca33-4664-824e-4a3c93d2628f",
                   "name": "Production orders",
                   "originalRequest": {
                     "url": {
@@ -187,7 +187,7 @@
               }
             },
             {
-              "id": "537cdd2b-09a7-494d-b45f-4212ce3a71b7",
+              "id": "f2e8f919-1ae4-49d0-b5c8-8fe37277f6ec",
               "name": "Create a production order",
               "request": {
                 "name": "Create a production order",
@@ -244,7 +244,7 @@
               },
               "response": [
                 {
-                  "id": "8e00db4b-fe33-4f09-9647-76e9641973d2",
+                  "id": "f78d4e33-93db-4a6e-a468-a8d808080d2f",
                   "name": "Order created",
                   "originalRequest": {
                     "url": {
@@ -298,75 +298,15 @@
               }
             },
             {
-              "id": "f3b05883-00ab-490a-9249-c37261d13fec",
-              "name": "Update an order status",
-              "request": {
-                "name": "Update an order status",
-                "description": {},
-                "url": {
-                  "path": [
-                    "api",
-                    "orders",
-                    ":id"
-                  ],
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "query": [],
-                  "variable": [
-                    {
-                      "disabled": false,
-                      "type": "any",
-                      "value": "<uuid>",
-                      "key": "id",
-                      "description": "(Required) "
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "X-CSRF-Token",
-                    "value": "{{csrfToken}}",
-                    "type": "text"
-                  }
-                ],
-                "method": "PATCH",
-                "auth": {
-                  "type": "apikey",
-                  "apikey": [
-                    {
-                      "key": "key",
-                      "value": "authToken"
-                    },
-                    {
-                      "key": "value",
-                      "value": "{{apiKey}}"
-                    },
-                    {
-                      "key": "in",
-                      "value": "header"
-                    }
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"status\": \"<string>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": [
+              "id": "0ac1281f-4483-436e-9926-3cc2fac5f9ca",
+              "name": "{id}",
+              "item": [
                 {
-                  "id": "b420e3ac-cd8e-493f-a4ac-ee03fcd087c7",
-                  "name": "Order updated",
-                  "originalRequest": {
+                  "id": "f3af6f9f-5cb0-4bc8-a0d8-70c278ba2f66",
+                  "name": "Update an order status",
+                  "request": {
+                    "name": "Update an order status",
+                    "description": {},
                     "url": {
                       "path": [
                         "api",
@@ -389,15 +329,33 @@
                     },
                     "header": [
                       {
-                        "description": {
-                          "content": "Added as a part of security scheme: apikey",
-                          "type": "text/plain"
-                        },
-                        "key": "authToken",
-                        "value": "<API Key>"
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
                       }
                     ],
                     "method": "PATCH",
+                    "auth": {
+                      "type": "apikey",
+                      "apikey": [
+                        {
+                          "key": "key",
+                          "value": "authToken"
+                        },
+                        {
+                          "key": "value",
+                          "value": "{{apiKey}}"
+                        },
+                        {
+                          "key": "in",
+                          "value": "header"
+                        }
+                      ]
+                    },
                     "body": {
                       "mode": "raw",
                       "raw": "{\n  \"status\": \"<string>\"\n}",
@@ -408,33 +366,366 @@
                       }
                     }
                   },
-                  "status": "OK",
-                  "code": 200,
-                  "header": [
+                  "response": [
                     {
-                      "key": "Content-Type",
-                      "value": "text/plain"
+                      "id": "7e589edb-f459-4d6e-8c64-1af0bf022c5c",
+                      "name": "Order updated",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "header": [
+                          {
+                            "description": {
+                              "content": "Added as a part of security scheme: apikey",
+                              "type": "text/plain"
+                            },
+                            "key": "authToken",
+                            "value": "<API Key>"
+                          }
+                        ],
+                        "method": "PATCH",
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"status\": \"<string>\"\n}",
+                          "options": {
+                            "raw": {
+                              "language": "json"
+                            }
+                          }
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
                     }
                   ],
-                  "body": "",
-                  "cookie": [],
-                  "_postman_previewlanguage": "text"
+                  "event": [],
+                  "protocolProfileBehavior": {
+                    "disableBodyPruning": true
+                  }
+                },
+                {
+                  "id": "eb95ccb2-8ac7-42ba-b2e1-4bfb64d61b5e",
+                  "name": "Get a production order",
+                  "request": {
+                    "name": "Get a production order",
+                    "description": {},
+                    "url": {
+                      "path": [
+                        "api",
+                        "orders",
+                        ":id"
+                      ],
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "method": "GET",
+                    "auth": null
+                  },
+                  "response": [
+                    {
+                      "id": "1db9eb0b-a258-4cd9-92e6-40753a0df3a5",
+                      "name": "Production order details",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "GET",
+                        "body": {}
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    },
+                    {
+                      "id": "da327306-3852-49d3-b71e-01d8cf867312",
+                      "name": "Order not found",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "GET",
+                        "body": {}
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    }
+                  ],
+                  "event": [],
+                  "protocolProfileBehavior": {
+                    "disableBodyPruning": true
+                  }
+                },
+                {
+                  "id": "66535bbb-0de6-4bab-bdc2-15b2f6fc3630",
+                  "name": "Edit a production order",
+                  "request": {
+                    "name": "Edit a production order",
+                    "description": {},
+                    "url": {
+                      "path": [
+                        "api",
+                        "orders",
+                        ":id"
+                      ],
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "method": "PUT",
+                    "auth": null,
+                    "header": [
+                      {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                      }
+                    ]
+                  },
+                  "response": [
+                    {
+                      "id": "2b6751db-1bd2-43a5-81d6-696782b92d38",
+                      "name": "Order edited",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "PUT",
+                        "body": {}
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    },
+                    {
+                      "id": "5d30c9a7-6aef-4bd4-9c5b-d5266d3332c8",
+                      "name": "Completed order cannot be edited",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "PUT",
+                        "body": {}
+                      },
+                      "status": "Conflict",
+                      "code": 409,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    }
+                  ],
+                  "event": [],
+                  "protocolProfileBehavior": {
+                    "disableBodyPruning": true
+                  }
+                },
+                {
+                  "id": "d05fe0d7-4eb2-4c94-bd66-310dc7f81247",
+                  "name": "Delete a pending production order",
+                  "request": {
+                    "name": "Delete a pending production order",
+                    "description": {},
+                    "url": {
+                      "path": [
+                        "api",
+                        "orders",
+                        ":id"
+                      ],
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "query": [],
+                      "variable": []
+                    },
+                    "method": "DELETE",
+                    "auth": null,
+                    "header": [
+                      {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                      }
+                    ]
+                  },
+                  "response": [
+                    {
+                      "id": "2cc649ff-f0e3-4e63-a490-102850132c5c",
+                      "name": "Order deleted",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "DELETE",
+                        "body": {}
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    },
+                    {
+                      "id": "86f287e7-3e6b-413c-a374-d22338824a21",
+                      "name": "Order cannot be deleted in its current status",
+                      "originalRequest": {
+                        "url": {
+                          "path": [
+                            "api",
+                            "orders",
+                            ":id"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": []
+                        },
+                        "method": "DELETE",
+                        "body": {}
+                      },
+                      "status": "Conflict",
+                      "code": 409,
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "text/plain"
+                        }
+                      ],
+                      "body": "",
+                      "cookie": [],
+                      "_postman_previewlanguage": "text"
+                    }
+                  ],
+                  "event": [],
+                  "protocolProfileBehavior": {
+                    "disableBodyPruning": true
+                  }
                 }
               ],
-              "event": [],
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              }
+              "event": []
             }
           ],
           "event": []
         },
         {
-          "id": "56f93660-2ebe-46c7-9223-c018f8b4082a",
+          "id": "717aad64-40ff-4f8e-acdc-313db090f933",
           "name": "auth",
           "item": [
             {
-              "id": "a7a3c830-c02b-4953-946e-4531bc85dc32",
+              "id": "7feffc07-fa68-417e-8851-5834209697d0",
               "name": "Issue a CSRF token",
               "request": {
                 "name": "Issue a CSRF token",
@@ -456,7 +747,7 @@
               },
               "response": [
                 {
-                  "id": "27bdf28f-c96f-41b5-a97e-dda27f009c6f",
+                  "id": "8149e0d0-7e20-4ccb-ad99-86b7b781d9c0",
                   "name": "CSRF token issued",
                   "originalRequest": {
                     "url": {
@@ -506,7 +797,7 @@
               }
             },
             {
-              "id": "bd4f66a8-2b33-42c7-9d84-eca8ec0be1ad",
+              "id": "30a4d28c-1511-42ca-abfc-32d09f748ef5",
               "name": "Register a user",
               "request": {
                 "name": "Register a user",
@@ -548,7 +839,7 @@
               },
               "response": [
                 {
-                  "id": "85f441e0-9b32-4342-8951-9eff5cbd9f94",
+                  "id": "c4497c43-0572-4208-be4d-b97eaa8c5eab",
                   "name": "User registered",
                   "originalRequest": {
                     "url": {
@@ -593,7 +884,7 @@
               }
             },
             {
-              "id": "eabc03b7-f57e-417e-b3c7-066672aa472f",
+              "id": "7ead010f-9db7-4567-ad76-f7f26d0746ea",
               "name": "Log in",
               "request": {
                 "name": "Log in",
@@ -635,7 +926,7 @@
               },
               "response": [
                 {
-                  "id": "8caeeccb-da47-4612-ba29-6e7911bf254f",
+                  "id": "4b00bf50-10d5-4c65-a41f-9c3f0004f966",
                   "name": "Login successful",
                   "originalRequest": {
                     "url": {
@@ -680,7 +971,7 @@
               }
             },
             {
-              "id": "2dd583af-505d-4fff-93ae-7a9b50b31890",
+              "id": "e7ac20f5-4e69-4ac6-9079-9b5d07cc1064",
               "name": "Log out",
               "request": {
                 "name": "Log out",
@@ -725,7 +1016,7 @@
               },
               "response": [
                 {
-                  "id": "85895b1f-7562-446b-94ac-460af9483d1b",
+                  "id": "6b748751-70f6-4495-bd91-f1739c2859ec",
                   "name": "Logout successful",
                   "originalRequest": {
                     "url": {
@@ -772,7 +1063,7 @@
               }
             },
             {
-              "id": "e72bde86-2cd4-4bb5-b1dd-f3dedaa22ec3",
+              "id": "1c45791f-d0c9-4d96-8121-c62a42a2a804",
               "name": "Get the current user",
               "request": {
                 "name": "Get the current user",
@@ -810,7 +1101,7 @@
               },
               "response": [
                 {
-                  "id": "882dbdfb-7c14-4866-8993-f269075392cb",
+                  "id": "b1c7bec0-ebf0-455a-97cf-e9e03d9aa1cd",
                   "name": "Current user",
                   "originalRequest": {
                     "url": {
@@ -887,7 +1178,7 @@
     }
   ],
   "info": {
-    "_postman_id": "3d62693e-5fb9-477d-8cd9-50700839b2f0",
+    "_postman_id": "8fbb4a18-4086-4642-aecd-c1d257b52a06",
     "name": "Sudu AI ERP API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {

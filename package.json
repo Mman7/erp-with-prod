@@ -10,6 +10,7 @@
     "lint": "pnpm --recursive lint",
     "typecheck": "pnpm --recursive typecheck",
     "test": "pnpm --recursive test",
+    "db:seed": "pnpm --filter @sudu-ai/backend db:seed",
     "test:frontend:e2e": "pnpm --filter @sudu-ai/frontend test:e2e",
     "generate:postman": "node scripts/generate-postman.mjs"
   },

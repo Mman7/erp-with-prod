@@ -1,4 +1,5 @@
 import { prisma } from "../../config/database.js";
+import type { CreateOrderInput, EditOrderInput } from "./order.validation.js";
 import type { OrderListInput, OrderStatus } from "./order.types.js";
 
 export const orderRepository = {
@@ -23,6 +24,7 @@ export const orderRepository = {
         skip: (input.page - 1) * input.pageSize,
         take: input.pageSize,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        include: { createdBy: { select: { id: true, email: true } } },
       }),
       prisma.productionOrder.count({ where }),
       prisma.productionOrder.groupBy({
@@ -49,31 +51,59 @@ export const orderRepository = {
   },
 
   findById(id: string) {
-    return prisma.productionOrder.findUnique({ where: { id } });
+    return prisma.productionOrder.findUnique({
+      where: { id },
+      include: { createdBy: { select: { id: true, email: true } } },
+    });
   },
 
-  create(
-    orderNumber: string,
-    input: {
-      productName: string;
-      quantity: number;
-      dueDate: Date;
-    },
-  ) {
-    return prisma.productionOrder.create({
+  async create(input: CreateOrderInput, createdById: string) {
+    return prisma.$transaction(async (transaction) => {
+      const sequence = await transaction.orderNumberSequence.update({
+        where: { key: "production_order" },
+        data: { nextNumber: { increment: 1 } },
+        select: { nextNumber: true },
+      });
+      const allocatedNumber = sequence.nextNumber - 1;
+      const orderNumber = `PO-${String(allocatedNumber).padStart(6, "0")}`;
+
+      return transaction.productionOrder.create({
+        data: {
+          orderNumber,
+          productName: input.productName,
+          quantity: input.quantity,
+          dueDate: new Date(`${input.dueDate}T00:00:00.000Z`),
+          status: "PENDING",
+          createdById,
+        },
+        include: { createdBy: { select: { id: true, email: true } } },
+      });
+    });
+  },
+
+  edit(id: string, input: EditOrderInput) {
+    return prisma.productionOrder.updateMany({
+      where: {
+        id,
+        status: { in: ["PENDING", "IN_PROGRESS"] },
+      },
       data: {
-        orderNumber,
         productName: input.productName,
         quantity: input.quantity,
-        dueDate: input.dueDate,
-        status: "PENDING",
+        dueDate: new Date(`${input.dueDate}T00:00:00.000Z`),
       },
     });
   },
 
-  updateStatus(id: string, status: OrderStatus) {
-    return prisma.productionOrder.update({
-      where: { id },
+  deletePending(id: string) {
+    return prisma.productionOrder.deleteMany({
+      where: { id, status: "PENDING" },
+    });
+  },
+
+  updateStatus(id: string, expectedStatus: OrderStatus, status: OrderStatus) {
+    return prisma.productionOrder.updateMany({
+      where: { id, status: expectedStatus },
       data: { status },
     });
   },

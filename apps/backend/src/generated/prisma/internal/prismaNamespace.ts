@@ -398,7 +398,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
-  ProductionOrder: 'ProductionOrder'
+  ProductionOrder: 'ProductionOrder',
+  OrderNumberSequence: 'OrderNumberSequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "productionOrder"
+    modelProps: "user" | "productionOrder" | "orderNumberSequence"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +567,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrderNumberSequence: {
+      payload: Prisma.$OrderNumberSequencePayload<ExtArgs>
+      fields: Prisma.OrderNumberSequenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrderNumberSequenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrderNumberSequenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        findFirst: {
+          args: Prisma.OrderNumberSequenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrderNumberSequenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        findMany: {
+          args: Prisma.OrderNumberSequenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>[]
+        }
+        create: {
+          args: Prisma.OrderNumberSequenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        createMany: {
+          args: Prisma.OrderNumberSequenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrderNumberSequenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>[]
+        }
+        delete: {
+          args: Prisma.OrderNumberSequenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        update: {
+          args: Prisma.OrderNumberSequenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        deleteMany: {
+          args: Prisma.OrderNumberSequenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrderNumberSequenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrderNumberSequenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>[]
+        }
+        upsert: {
+          args: Prisma.OrderNumberSequenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderNumberSequencePayload>
+        }
+        aggregate: {
+          args: Prisma.OrderNumberSequenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrderNumberSequence>
+        }
+        groupBy: {
+          args: Prisma.OrderNumberSequenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderNumberSequenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrderNumberSequenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderNumberSequenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -621,10 +696,19 @@ export const ProductionOrderScalarFieldEnum = {
   status: 'status',
   dueDate: 'dueDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  createdById: 'createdById'
 } as const
 
 export type ProductionOrderScalarFieldEnum = (typeof ProductionOrderScalarFieldEnum)[keyof typeof ProductionOrderScalarFieldEnum]
+
+
+export const OrderNumberSequenceScalarFieldEnum = {
+  key: 'key',
+  nextNumber: 'nextNumber'
+} as const
+
+export type OrderNumberSequenceScalarFieldEnum = (typeof OrderNumberSequenceScalarFieldEnum)[keyof typeof OrderNumberSequenceScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -828,6 +912,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   productionOrder?: Prisma.ProductionOrderOmit
+  orderNumberSequence?: Prisma.OrderNumberSequenceOmit
 }
 
 /* Types for Logging */

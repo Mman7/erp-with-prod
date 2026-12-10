@@ -14,11 +14,12 @@ enum OrderStatus {
 }
 
 model User {
-    id        String   @id @default(uuid())
-    email     String   @unique
-    password  String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+    id               String            @id @default(uuid())
+    email            String            @unique
+    password         String
+    createdAt        DateTime          @default(now())
+    updatedAt        DateTime          @updatedAt
+    productionOrders ProductionOrder[]
 
     @@index([email])
 }
@@ -32,8 +33,15 @@ model ProductionOrder {
     dueDate     DateTime
     createdAt   DateTime    @default(now())
     updatedAt   DateTime    @updatedAt
+    createdById String
+    createdBy   User        @relation(fields: [createdById], references: [id])
 
     @@index([status])
     @@index([dueDate])
     @@index([orderNumber])
+}
+
+model OrderNumberSequence {
+    key        String @id
+    nextNumber Int
 }

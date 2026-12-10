@@ -104,6 +104,25 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+function dispatchUnauthenticated(status: number | undefined): void {
+  if (status === 401) {
+    globalThis.dispatchEvent(new CustomEvent("app:unauthenticated"));
+  }
+}
+
+function shouldRetryCsrf(
+  status: number | undefined,
+  responseData: unknown,
+  config: CsrfRequestConfig,
+): boolean {
+  return (
+    status === 403 &&
+    isRecord(responseData) &&
+    responseData.message === "Invalid CSRF token" &&
+    !config._csrfRetry
+  );
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
@@ -111,13 +130,11 @@ apiClient.interceptors.response.use(
 
     const status: number | undefined = error.response?.status;
     const responseData: unknown = error.response?.data as unknown;
-    const csrfRejected =
-      status === 403 &&
-      isRecord(responseData) &&
-      responseData.message === "Invalid CSRF token";
     const config = error.config as CsrfRequestConfig;
 
-    if (csrfRejected && !config._csrfRetry) {
+    dispatchUnauthenticated(status);
+
+    if (shouldRetryCsrf(status, responseData, config)) {
       csrfToken = null;
       config._csrfRetry = true;
       const token = await ensureCsrfToken();

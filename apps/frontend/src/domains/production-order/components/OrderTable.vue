@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil, Trash2 } from "lucide-vue-next";
 import Button from "@/components/ui/button/Button.vue";
 import Table from "@/components/ui/table/Table.vue";
 import TableHeader from "@/components/ui/table/TableHeader.vue";
@@ -17,10 +18,27 @@ const props = withDefaults(
   }>(),
   { updatingOrderId: null },
 );
-const emit = defineEmits<{ updateStatus: [id: string] }>();
+const emit = defineEmits<{
+  updateStatus: [id: string];
+  view: [order: ProductionOrder];
+  edit: [order: ProductionOrder];
+  delete: [order: ProductionOrder];
+}>();
 
 function actionLabel(order: ProductionOrder): string | null {
   return getNextStatusAction(order.status);
+}
+
+function stopAndRun(event: MouseEvent, action: () => void): void {
+  event.stopPropagation();
+  action();
+}
+
+function openFromKeyboard(event: KeyboardEvent, order: ProductionOrder): void {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    emit("view", order);
+  }
 }
 </script>
 
@@ -29,7 +47,11 @@ function actionLabel(order: ProductionOrder): string | null {
     <article
       v-for="order in props.orders"
       :key="order.id"
-      class="border-b border-outline px-4 py-4 last:border-b-0"
+      class="cursor-pointer border-b border-outline px-4 py-4 transition-colors hover:bg-surface-hover last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      role="button"
+      tabindex="0"
+      @click="emit('view', order)"
+      @keydown="openFromKeyboard($event, order)"
     >
       <div class="flex items-start justify-between gap-3">
         <p class="text-xs tabular-nums text-on-surface-variant">
@@ -47,24 +69,44 @@ function actionLabel(order: ProductionOrder): string | null {
             formatOrderDate(order.dueDate)
           }}</span>
         </p>
-        <Button
-          v-if="actionLabel(order)"
-          variant="secondary"
-          class="h-8 shrink-0 px-3 text-xs"
-          :disabled="props.updatingOrderId !== null"
-          @click="emit('updateStatus', order.id)"
-          >{{
-            props.updatingOrderId === order.id
-              ? "Updating..."
-              : actionLabel(order)
-          }}</Button
-        >
-        <span
-          v-else
-          class="text-xs text-[#98A2B3]"
-          aria-label="No further action"
-          >-</span
-        >
+        <div class="flex shrink-0 items-center justify-end gap-1">
+          <Button
+            v-if="order.status !== 'COMPLETED'"
+            variant="ghost"
+            size="icon"
+            aria-label="Edit order"
+            title="Edit order"
+            @click="stopAndRun($event, () => emit('edit', order))"
+            ><Pencil :size="16" aria-hidden="true"
+          /></Button>
+          <Button
+            v-if="order.status === 'PENDING'"
+            variant="ghost"
+            size="icon"
+            aria-label="Delete order"
+            title="Delete order"
+            @click="stopAndRun($event, () => emit('delete', order))"
+            ><Trash2 :size="16" aria-hidden="true"
+          /></Button>
+          <Button
+            v-if="actionLabel(order)"
+            variant="secondary"
+            class="h-8 shrink-0 px-3 text-xs"
+            :disabled="props.updatingOrderId !== null"
+            @click="stopAndRun($event, () => emit('updateStatus', order.id))"
+            >{{
+              props.updatingOrderId === order.id
+                ? "Updating..."
+                : actionLabel(order)
+            }}</Button
+          >
+          <span
+            v-else
+            class="text-xs text-[#98A2B3]"
+            aria-label="No further action"
+            >-</span
+          >
+        </div>
       </div>
     </article>
   </div>
@@ -82,7 +124,14 @@ function actionLabel(order: ProductionOrder): string | null {
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow v-for="order in props.orders" :key="order.id">
+        <TableRow
+          v-for="order in props.orders"
+          :key="order.id"
+          class="cursor-pointer transition-colors hover:bg-surface-hover"
+          tabindex="0"
+          @click="emit('view', order)"
+          @keydown="openFromKeyboard($event, order)"
+        >
           <TableCell
             class="whitespace-nowrap tabular-nums text-on-surface-variant"
             >{{ order.orderNumber }}</TableCell
@@ -99,21 +148,43 @@ function actionLabel(order: ProductionOrder): string | null {
             >{{ formatOrderDate(order.dueDate) }}</TableCell
           >
           <TableCell class="text-right whitespace-nowrap">
-            <Button
-              v-if="actionLabel(order)"
-              variant="secondary"
-              class="h-8 px-3 text-xs"
-              :disabled="props.updatingOrderId !== null"
-              @click="emit('updateStatus', order.id)"
-              >{{
-                props.updatingOrderId === order.id
-                  ? "Updating..."
-                  : actionLabel(order)
-              }}</Button
-            >
-            <span v-else class="text-[#98A2B3]" aria-label="No further action"
-              >-</span
-            >
+            <div class="flex items-center justify-end gap-1">
+              <Button
+                v-if="order.status !== 'COMPLETED'"
+                variant="ghost"
+                size="icon"
+                aria-label="Edit order"
+                title="Edit order"
+                @click="stopAndRun($event, () => emit('edit', order))"
+                ><Pencil :size="16" aria-hidden="true"
+              /></Button>
+              <Button
+                v-if="order.status === 'PENDING'"
+                variant="ghost"
+                size="icon"
+                aria-label="Delete order"
+                title="Delete order"
+                @click="stopAndRun($event, () => emit('delete', order))"
+                ><Trash2 :size="16" aria-hidden="true"
+              /></Button>
+              <Button
+                v-if="actionLabel(order)"
+                variant="secondary"
+                class="h-8 px-3 text-xs"
+                :disabled="props.updatingOrderId !== null"
+                @click="
+                  stopAndRun($event, () => emit('updateStatus', order.id))
+                "
+                >{{
+                  props.updatingOrderId === order.id
+                    ? "Updating..."
+                    : actionLabel(order)
+                }}</Button
+              >
+              <span v-else class="text-[#98A2B3]" aria-label="No further action"
+                >-</span
+              >
+            </div>
           </TableCell>
         </TableRow>
       </TableBody>

@@ -1,6 +1,13 @@
 import type { ErrorRequestHandler } from "express";
 import { env } from "../../config/env.js";
-import { AppError } from "../errors/app-error.js";
+import { AppError, payloadTooLargeError } from "../errors/app-error.js";
+
+function isPayloadTooLargeError(error: unknown): boolean {
+  return (
+    Reflect.get(error as object, "status") === 413 ||
+    Reflect.get(error as object, "type") === "entity.too.large"
+  );
+}
 
 function isMalformedJsonError(error: unknown): boolean {
   return (
@@ -18,6 +25,16 @@ export const errorHandler: ErrorRequestHandler = (
 ): void => {
   if (response.headersSent) {
     next(error);
+    return;
+  }
+
+  if (isPayloadTooLargeError(error)) {
+    const appError = payloadTooLargeError();
+    response.status(appError.statusCode).json({
+      success: false,
+      message: appError.message,
+      code: appError.code,
+    });
     return;
   }
 

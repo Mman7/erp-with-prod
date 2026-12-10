@@ -16,7 +16,6 @@ function badgeClass(status: OrderStatus): string {
 
 <template>
   <Badge :class="badgeClass(props.status)" role="status">
-    <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span
-    >{{ getStatusLabel(props.status) }}
+    {{ getStatusLabel(props.status) }}
   </Badge>
 </template>

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ORDER_STATUS,
   type CreateOrderPayload,
+  type EditOrderPayload,
   type OrderListQuery,
   type OrderListResult,
   type ProductionOrder,
@@ -9,6 +10,9 @@ import {
 } from "../types/order.types";
 
 const MOCK_STORAGE_KEY = "sudu-ai-production-orders";
+const productionOrderNotFoundMessage = "Production order not found";
+const demoCreator = { id: "user-demo", email: "demo@example.com" };
+const plannerCreator = { id: "user-planner", email: "planner@example.com" };
 
 const storedOrderSchema = z.array(
   z
@@ -23,6 +27,12 @@ const storedOrderSchema = z.array(
         ORDER_STATUS.COMPLETED,
       ]),
       dueDate: z.iso.date(),
+      createdBy: z
+        .object({
+          id: z.string().min(1),
+          email: z.email(),
+        })
+        .strict(),
       createdAt: z.iso.datetime(),
       updatedAt: z.iso.datetime(),
     })
@@ -37,6 +47,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 120,
     status: ORDER_STATUS.IN_PROGRESS,
     dueDate: "2026-12-12",
+    createdBy: demoCreator,
     createdAt: "2026-12-08T09:15:00.000Z",
     updatedAt: "2026-12-09T10:30:00.000Z",
   },
@@ -47,6 +58,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 300,
     status: ORDER_STATUS.PENDING,
     dueDate: "2026-12-14",
+    createdBy: plannerCreator,
     createdAt: "2026-12-08T11:20:00.000Z",
     updatedAt: "2026-12-08T11:20:00.000Z",
   },
@@ -57,6 +69,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 45,
     status: ORDER_STATUS.COMPLETED,
     dueDate: "2026-12-08",
+    createdBy: demoCreator,
     createdAt: "2026-12-05T08:00:00.000Z",
     updatedAt: "2026-12-08T16:45:00.000Z",
   },
@@ -67,6 +80,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 800,
     status: ORDER_STATUS.IN_PROGRESS,
     dueDate: "2026-12-10",
+    createdBy: plannerCreator,
     createdAt: "2026-12-07T13:10:00.000Z",
     updatedAt: "2026-12-09T08:40:00.000Z",
   },
@@ -77,6 +91,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 160,
     status: ORDER_STATUS.PENDING,
     dueDate: "2026-12-18",
+    createdBy: demoCreator,
     createdAt: "2026-12-09T07:30:00.000Z",
     updatedAt: "2026-12-09T07:30:00.000Z",
   },
@@ -87,6 +102,7 @@ const mockOrders: ProductionOrder[] = [
     quantity: 75,
     status: ORDER_STATUS.PENDING,
     dueDate: "2026-12-20",
+    createdBy: plannerCreator,
     createdAt: "2026-12-09T14:05:00.000Z",
     updatedAt: "2026-12-09T14:05:00.000Z",
   },
@@ -163,6 +179,13 @@ export const mockOrderService = {
     };
   },
 
+  async getById(id: string): Promise<ProductionOrder> {
+    await wait();
+    const order = readOrders().find((item) => item.id === id);
+    if (!order) throw new Error(productionOrderNotFoundMessage);
+    return order;
+  },
+
   async create(payload: CreateOrderPayload): Promise<ProductionOrder> {
     await wait();
     const orders = readOrders();
@@ -174,11 +197,42 @@ export const mockOrderService = {
       quantity: payload.quantity,
       status: ORDER_STATUS.PENDING,
       dueDate: payload.dueDate,
+      createdBy: demoCreator,
       createdAt: now,
       updatedAt: now,
     };
     saveOrders([created, ...orders]);
     return created;
+  },
+
+  async edit(id: string, payload: EditOrderPayload): Promise<ProductionOrder> {
+    await wait();
+    const orders = readOrders();
+    const existing = orders.find((order) => order.id === id);
+    if (!existing) throw new Error(productionOrderNotFoundMessage);
+    if (existing.status === ORDER_STATUS.COMPLETED) {
+      throw new Error("Completed production orders cannot be edited");
+    }
+    const updated: ProductionOrder = {
+      ...existing,
+      productName: payload.productName,
+      quantity: payload.quantity,
+      dueDate: payload.dueDate,
+      updatedAt: new Date().toISOString(),
+    };
+    saveOrders(orders.map((order) => (order.id === id ? updated : order)));
+    return updated;
+  },
+
+  async delete(id: string): Promise<void> {
+    await wait();
+    const orders = readOrders();
+    const existing = orders.find((order) => order.id === id);
+    if (!existing) throw new Error(productionOrderNotFoundMessage);
+    if (existing.status !== ORDER_STATUS.PENDING) {
+      throw new Error("Only pending production orders can be deleted");
+    }
+    saveOrders(orders.filter((order) => order.id !== id));
   },
 
   async updateStatus(

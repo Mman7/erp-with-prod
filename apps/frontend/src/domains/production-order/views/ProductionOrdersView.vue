@@ -11,10 +11,23 @@ import type { CreateOrderFormValues } from "../schemas/create-order.schema";
 import OrderSummary from "../components/OrderSummary.vue";
 import OrderTable from "../components/OrderTable.vue";
 import CreateOrderDialog from "../components/CreateOrderDialog.vue";
+import OrderDetailsDialog from "../components/OrderDetailsDialog.vue";
+import EditOrderDialog from "../components/EditOrderDialog.vue";
+import DeleteOrderDialog from "../components/DeleteOrderDialog.vue";
+import ConfirmActionDialog from "../components/ConfirmActionDialog.vue";
+import type { ProductionOrder } from "../types/order.types";
 
 const store = useOrderStore();
 const dialogRef = ref<{ resetAfterSuccess: () => void } | null>(null);
 const dialogOpen = ref(false);
+const detailsOpen = ref(false);
+const editOpen = ref(false);
+const deleteOpen = ref(false);
+const statusConfirmOpen = ref(false);
+const statusConfirmId = ref<string | null>(null);
+const statusConfirmOrder = ref<ProductionOrder | null>(null);
+const selectedOrder = ref<ProductionOrder | null>(null);
+const editDialogRef = ref<{ closeAfterSuccess: () => void } | null>(null);
 const pageSizeOption = ref(String(store.pageSize));
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -48,7 +61,7 @@ const pageRange = computed(() => {
     store.pagination.page * store.pagination.pageSize,
     store.pagination.total,
   );
-  return [start, "-", end, " of ", store.pagination.total].join("");
+  return ["Showing ", start, "-", end, " of ", store.pagination.total].join("");
 });
 
 onMounted(() => {
@@ -75,14 +88,36 @@ async function createOrder(payload: CreateOrderFormValues): Promise<void> {
     dialogRef.value?.resetAfterSuccess();
     toast.success("Production order created.");
   } else if (store.mutationError) {
-    toast.error(store.mutationError.message);
+    toast.error(
+      store.mutationError.code === "CONFLICT"
+        ? "The order changed in another request. Refresh and try again."
+        : store.mutationError.message,
+    );
   }
 }
 
-async function updateStatus(id: string): Promise<void> {
-  const success = await store.updateOrderStatus(id);
-  if (success) toast.success("Order status updated.");
-  else if (store.mutationError) toast.error(store.mutationError.message);
+function requestStatusUpdate(id: string): void {
+  statusConfirmId.value = id;
+  statusConfirmOrder.value =
+    store.orders.find((order) => order.id === id) ?? null;
+  statusConfirmOpen.value = true;
+}
+
+async function confirmStatusUpdate(): Promise<void> {
+  if (!statusConfirmId.value) return;
+  const success = await store.updateOrderStatus(statusConfirmId.value);
+  if (success) {
+    statusConfirmOpen.value = false;
+    statusConfirmId.value = null;
+    statusConfirmOrder.value = null;
+    toast.success("Order status updated.");
+  } else if (store.mutationError) {
+    toast.error(
+      store.mutationError.code === "CONFLICT"
+        ? "The order changed in another request. Refresh and try again."
+        : store.mutationError.message,
+    );
+  }
 }
 
 function clearFilters(): void {
@@ -111,6 +146,55 @@ function changePageSize(value: string): void {
   store.pageSize = pageSize;
   store.page = 1;
   void store.fetchOrders();
+}
+
+async function openDetails(order: ProductionOrder): Promise<void> {
+  const details = await store.getOrder(order.id);
+  if (!details) return;
+  selectedOrder.value = details;
+  detailsOpen.value = true;
+}
+
+function openEdit(order: ProductionOrder): void {
+  if (order.status === "COMPLETED") return;
+  selectedOrder.value = order;
+  editOpen.value = true;
+}
+
+function openDelete(order: ProductionOrder): void {
+  if (order.status !== "PENDING") return;
+  selectedOrder.value = order;
+  deleteOpen.value = true;
+}
+
+async function editOrder(payload: {
+  productName: string;
+  quantity: number;
+  dueDate: string;
+}): Promise<void> {
+  if (!selectedOrder.value) return;
+  const success = await store.editOrder(selectedOrder.value.id, payload);
+  if (success) {
+    editDialogRef.value?.closeAfterSuccess();
+    toast.success("Production order updated.");
+  } else if (store.mutationError) {
+    toast.error(store.mutationError.message);
+  }
+}
+
+async function deleteOrder(): Promise<void> {
+  if (!selectedOrder.value) return;
+  const success = await store.deleteOrder(selectedOrder.value.id);
+  if (success) {
+    deleteOpen.value = false;
+    toast.success("Production order deleted.");
+  } else if (store.mutationError) {
+    toast.error(store.mutationError.message);
+  }
+}
+
+async function refreshOrders(): Promise<void> {
+  await store.fetchOrders();
 }
 
 function openDialog(): void {
@@ -190,9 +274,7 @@ function openDialog(): void {
       >
         <h3>Could not load production orders</h3>
         <p>{{ store.listError.message }}</p>
-        <Button variant="secondary" @click="store.fetchOrders">
-          Try again
-        </Button>
+        <Button variant="secondary" @click="refreshOrders"> Try again </Button>
       </div>
       <template v-else-if="store.pagination.total === 0 && !hasActiveFilters">
         <div
@@ -216,7 +298,10 @@ function openDialog(): void {
         v-else
         :orders="store.filteredOrders"
         :updating-order-id="store.updatingOrderId"
-        @update-status="updateStatus"
+        @update-status="requestStatusUpdate"
+        @view="openDetails"
+        @edit="openEdit"
+        @delete="openDelete"
       />
 
       <div
@@ -255,6 +340,32 @@ function openDialog(): void {
       </div>
     </section>
 
+    <OrderDetailsDialog v-model:open="detailsOpen" :order="selectedOrder" />
+    <EditOrderDialog
+      ref="editDialogRef"
+      v-model:open="editOpen"
+      :order="selectedOrder"
+      :is-editing="store.isEditing"
+      @submit="editOrder"
+    />
+    <ConfirmActionDialog
+      v-model:open="statusConfirmOpen"
+      title="Confirm status change"
+      :description="
+        statusConfirmOrder
+          ? `Change ${statusConfirmOrder.orderNumber} to the next production status?`
+          : 'Change this order to the next production status?'
+      "
+      confirm-label="Confirm change"
+      :is-processing="store.updatingOrderId !== null"
+      @confirm="confirmStatusUpdate"
+    />
+    <DeleteOrderDialog
+      v-model:open="deleteOpen"
+      :order="selectedOrder"
+      :is-deleting="store.isDeleting"
+      @confirm="deleteOrder"
+    />
     <CreateOrderDialog
       ref="dialogRef"
       v-model:open="dialogOpen"

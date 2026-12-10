@@ -10,4 +10,5 @@
  */
 export type * from './models/User.js'
 export type * from './models/ProductionOrder.js'
+export type * from './models/OrderNumberSequence.js'
 export type * from './commonInputTypes.js'

@@ -11,6 +11,11 @@ beforeEach(async () => {
   const database = await import("../src/config/database.js");
   await database.prisma.productionOrder.deleteMany();
   await database.prisma.user.deleteMany();
+  await database.prisma.orderNumberSequence.upsert({
+    where: { key: "production_order" },
+    create: { key: "production_order", nextNumber: 1 },
+    update: { nextNumber: 1 },
+  });
 });
 
 afterAll(async () => {

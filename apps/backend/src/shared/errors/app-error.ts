@@ -5,8 +5,8 @@ export type AppErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "RATE_LIMITED"
-  | "INTERNAL_ERROR";
-
+  | "INTERNAL_ERROR"
+  | "PAYLOAD_TOO_LARGE";
 export class AppError extends Error {
   constructor(
     public readonly statusCode: number,
@@ -30,6 +30,12 @@ export function unauthenticatedError(
 
 export function forbiddenError(message = "Forbidden"): AppError {
   return new AppError(403, "FORBIDDEN", message);
+}
+
+export function payloadTooLargeError(
+  message = "Request body is too large",
+): AppError {
+  return new AppError(413, "PAYLOAD_TOO_LARGE", message);
 }
 
 export function notFoundError(message = "Resource not found"): AppError {

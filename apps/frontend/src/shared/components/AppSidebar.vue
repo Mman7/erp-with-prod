@@ -31,6 +31,15 @@ const emit = defineEmits<{ logout: [] }>();
         </a>
       </nav>
     </div>
+    <button
+      type="button"
+      class="mr-3 grid size-9 place-items-center rounded-md text-on-surface-variant hover:bg-surface-hover lg:hidden"
+      aria-label="Sign out"
+      title="Sign out"
+      @click="emit('logout')"
+    >
+      <LogOut :size="18" aria-hidden="true" />
+    </button>
     <div class="hidden border-t border-outline p-4 lg:block">
       <p class="truncate text-xs text-on-surface-variant">
         {{ email || "Plant Operations" }}

@@ -29,6 +29,11 @@ test("production orders page is usable without viewport overflow", async ({
     page.getByRole("heading", { name: "Production Orders", exact: true }),
   ).toBeVisible();
 
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Production Orders", exact: true }),
+  ).toBeVisible();
+
   const documentOverflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -64,6 +69,58 @@ test("production orders page is usable without viewport overflow", async ({
   await page.screenshot({
     path: testInfo.outputPath("create-order-dialog.png"),
   });
+
+  await dialog.getByLabel("Product name").fill("E2E Hydraulic Pump");
+  await dialog.getByLabel("Quantity").fill("25");
+  await dialog.getByRole("button", { name: "Due date" }).click();
+  await page
+    .getByRole("button", { name: "Sunday, December 20, 2026", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Create order", exact: true })
+    .click();
+
+  await expect(
+    page
+      .getByText("E2E Hydraulic Pump", { exact: true })
+      .and(page.locator(":visible"))
+      .last(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Start order" })
+    .and(page.locator(":visible"))
+    .last()
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Confirm status change" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Confirm change" }).click();
+  await expect(
+    page
+      .getByRole("button", { name: "Mark completed" })
+      .and(page.locator(":visible"))
+      .last(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Mark completed" })
+    .and(page.locator(":visible"))
+    .last()
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Confirm status change" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Confirm change" }).click();
+  await expect(
+    page
+      .getByText("Completed", { exact: true })
+      .and(page.locator(":visible"))
+      .last(),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sign in", exact: true }),
+  ).toBeVisible();
 
   expect(runtimeErrors).toEqual([]);
 });
