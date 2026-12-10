@@ -54,7 +54,7 @@ export function normalizeApiError(error: unknown): ApiError {
 }
 
 export const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3300/api",
   headers: { "Content-Type": "application/json" },
   timeout: 15_000,
 });

@@ -21,7 +21,42 @@ const authLimiter = rateLimit({
   },
 });
 
+/**
+ * @openapi
+ * /api/auth/csrf:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Issue a CSRF token
+ *     responses:
+ *       200:
+ *         description: CSRF token issued
+ */
 authRouter.get("/csrf", issueCsrfToken);
+
+/**
+ * @openapi
+ * /api/auth/register:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Register a user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *     responses:
+ *       201:
+ *         description: User registered
+ */
 authRouter.post(
   "/register",
   authLimiter,
@@ -30,6 +65,29 @@ authRouter.post(
     await authController.register(request, response);
   }),
 );
+/**
+ * @openapi
+ * /api/auth/login:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Log in
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ */
 authRouter.post(
   "/login",
   authLimiter,
@@ -38,6 +96,18 @@ authRouter.post(
     await authController.login(request, response);
   }),
 );
+/**
+ * @openapi
+ * /api/auth/logout:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Log out
+ *     security:
+ *       - authToken: []
+ *     responses:
+ *       200:
+ *         description: Logout successful
+ */
 authRouter.post(
   "/logout",
   authenticate,
@@ -45,6 +115,18 @@ authRouter.post(
     authController.logout(request, response);
   }),
 );
+/**
+ * @openapi
+ * /api/auth/me:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Get the current user
+ *     security:
+ *       - authToken: []
+ *     responses:
+ *       200:
+ *         description: Current user
+ */
 authRouter.get(
   "/me",
   authenticate,

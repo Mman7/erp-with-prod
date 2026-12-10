@@ -29,6 +29,16 @@ export function createApp(): express.Express {
   app.use(express.json({ limit: "100kb" }));
   app.use(csrfProtection);
 
+  /**
+   * @openapi
+   * /api/health:
+   *   get:
+   *     tags: [Health]
+   *     summary: Check API health
+   *     responses:
+   *       200:
+   *         description: API is healthy
+   */
   app.get("/api/health", (_request, response) => {
     response.json({ success: true, data: { status: "ok" } });
   });
