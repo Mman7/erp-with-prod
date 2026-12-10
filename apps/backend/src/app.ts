@@ -13,6 +13,9 @@ import { notFoundHandler } from "./shared/middleware/not-found.js";
 export function createApp(): express.Express {
   const app = express();
 
+  // Render sits behind one reverse proxy and forwards the original client IP.
+  app.set("trust proxy", 1);
+
   app.use(helmet());
 
   const apiLimiter = rateLimit({
