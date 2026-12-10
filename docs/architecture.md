@@ -1,6 +1,6 @@
 # Production Order Dashboard
 
-**System Architecture Documentation**
+## System Architecture Documentation
 
 A focused Production Order Management module for **SuDu AI's AI-driven ERP/MES platform**, built using a Domain-Based Modular Monolith architecture.
 
@@ -65,11 +65,12 @@ The architecture keeps the prototype straightforward to develop, test, and deplo
 
 ### In Scope
 
-- List production orders.
-- Create production orders.
+- Authenticate and identify shared-dashboard users.
+- List, search, filter, and paginate production orders.
+- Create, view, edit, and delete eligible production orders.
 - Update production order status.
 - Validate input on the server.
-- Persist data in SQLite.
+- Persist data in PostgreSQL.
 - Provide consistent HTTP error responses.
 - Test important API and business rules.
 - Implement frontend state management using Pinia.
@@ -82,7 +83,7 @@ The architecture keeps the prototype straightforward to develop, test, and deplo
 - Work-center, machine, and operator scheduling.
 - Production routing and operation tracking.
 - Purchase orders, suppliers, and finance.
-- JWT cookie authentication and protected dashboard APIs.
+- Authentication or authorization for per-user order ownership, roles, organizations, or tenants.
 - Actual AI inference or autonomous production decisions.
 - Microservices deployment infrastructure.
 
@@ -103,11 +104,11 @@ This scope represents one bounded business capability, not a complete ERP or MES
 | HTTP Client      | Fetch API / Axios | Backend communication             |
 | Backend          | Node.js + Express | REST API and business workflows   |
 | Validation       | Zod               | Request validation                |
-| Database         | SQLite            | Persistent storage                |
+| Database         | PostgreSQL        | Persistent storage                |
 | ORM              | Prisma            | Database access and migrations    |
 | Testing          | Vitest            | Unit testing                      |
 | API Testing      | Supertest         | Integration testing               |
-| Containerization | Docker            | Consistent deployment             |
+| Containerization | Docker (future)   | Optional deployment packaging     |
 
 Compatible stable versions should be used, and the package-manager lockfile should be committed to the repository.
 
@@ -164,7 +165,7 @@ The frontend and backend are organized around business capabilities rather than 
 └──────────────────────┬───────────────────────┘
                        │
                        ▼
-                 SQLite Database
+                 PostgreSQL Database
 ```
 
 ### 4.2 Frontend Responsibilities
@@ -192,7 +193,7 @@ The backend owns:
 
 ### 4.4 Database Responsibilities
 
-SQLite stores durable production order records.
+PostgreSQL stores durable production order records.
 
 Prisma provides typed database access and schema migrations.
 
@@ -206,87 +207,39 @@ Related files belonging to the same domain are grouped into one folder instead o
 
 ```text
 sudu-erp/
-│
 ├── apps/
-│   │
 │   ├── frontend/
-│   │   └── src/
-│   │       ├── domains/
-│   │       │   └── production-order/
-│   │       │       ├── components/
-│   │       │       │   ├── OrderTable.vue
-│   │       │       │   ├── OrderForm.vue
-│   │       │       │   └── OrderStatus.vue
-│   │       │       │
-│   │       │       ├── views/
-│   │       │       │   └── ProductionOrderDashboard.vue
-│   │       │       │
-│   │       │       ├── stores/
-│   │       │       │   └── orderStore.ts
-│   │       │       │
-│   │       │       ├── services/
-│   │       │       │   └── orderApi.ts
-│   │       │       │
-│   │       │       └── types/
-│   │       │           └── order.types.ts
-│   │       │
-│   │       ├── shared/
-│   │       │   ├── components/
-│   │       │   ├── composables/
-│   │       │   └── utils/
-│   │       │
-│   │       ├── router/
-│   │       ├── App.vue
-│   │       └── main.ts
-│   │
+│   │   ├── src/
+│   │   │   ├── domains/
+│   │   │   │   ├── auth/
+│   │   │   │   └── production-order/
+│   │   │   ├── shared/
+│   │   │   ├── components/ui/
+│   │   │   ├── App.vue
+│   │   │   └── main.ts
+│   │   ├── tests/e2e/
+│   │   └── package.json
 │   └── backend/
 │       ├── prisma/
 │       │   ├── schema.prisma
-│       │   └── seed.ts
-│       │
-│       └── src/
-│           ├── domains/
-│           │   └── production-order/
-│           │       ├── production-order.routes.ts
-│           │       ├── production-order.controller.ts
-│           │       ├── production-order.service.ts
-│           │       ├── production-order.repository.ts
-│           │       ├── production-order.schema.ts
-│           │       ├── production-order.types.ts
-│           │       └── index.ts
-│           │
-│           ├── middleware/
-│           │   ├── error-handler.ts
-│           │   └── not-found.ts
-│           │
-│           ├── shared/
-│           │   ├── errors/
-│           │   ├── utils/
-│           │   └── constants/
-│           │
-│           ├── config/
-│           │   └── database.ts
-│           │
-│           ├── app.ts
-│           └── server.ts
-│
-├── packages/
-│   └── shared/
-│
+│       │   ├── seed.ts
+│       │   └── migrations/
+│       ├── src/
+│       │   ├── config/
+│       │   ├── modules/
+│       │   │   ├── auth/
+│       │   │   └── production-orders/
+│       │   ├── shared/
+│       │   ├── app.ts
+│       │   └── server.ts
+│       ├── tests/
+│       └── package.json
 ├── docs/
-│   ├── architecture.md
-│   └── design.md
-│
-├── .env.example
-├── .gitignore
+├── scripts/
 ├── pnpm-workspace.yaml
 ├── package.json
 └── README.md
 ```
-
-The shared package is optional.
-
-If implemented, it should contain genuinely shared contracts such as status values and request/response types. Backend implementation details, database models, and server-only logic must not be exposed to the browser.
 
 ---
 
@@ -300,15 +253,15 @@ Each domain contains its own UI components, views, stores, API services, and rel
 
 For the current prototype, the main domain is Production Order.
 
-| Component                      | Responsibility                                  |
-| ------------------------------ | ----------------------------------------------- |
-| `OrderTable.vue`               | Displays the production order list              |
-| `OrderForm.vue`                | Handles production order creation               |
-| `OrderStatus.vue`              | Displays and updates order status               |
-| `ProductionOrderDashboard.vue` | Main dashboard page                             |
-| `orderStore.ts`                | Manages production order state                  |
-| `orderApi.ts`                  | Encapsulates HTTP communication                 |
-| `order.types.ts`               | Defines frontend-facing types and API contracts |
+| Area                           | Responsibility                                     |
+| ------------------------------ | -------------------------------------------------- |
+| `production-order/views/`      | Top-level dashboard and routed experience          |
+| `production-order/components/` | Table, forms, dialogs, summaries, and status UI    |
+| `production-order/stores/`     | Shared production-order state                      |
+| `production-order/services/`   | Production-order HTTP communication                |
+| `production-order/types/`      | Frontend-facing order types                        |
+| `auth/`                        | Authentication state, services, and UI             |
+| `shared/`                      | Reusable application services and shell components |
 
 ### 6.2 Pinia Store
 
@@ -427,7 +380,7 @@ Controller
 Repository
      |
      ▼
-Prisma / SQLite
+Prisma / PostgreSQL
      |
      ▼
  HTTP Response
@@ -534,13 +487,14 @@ If reopening or cancellation is required in the future, those transitions should
 
 ### 9.3 Database Optimization
 
+Current database behavior includes indexes for frequently queried fields and paginated list queries.
+
 Potential improvements include:
 
-- Indexing frequently queried fields.
-- Query optimization.
+- Additional workload-specific indexes.
+- Query-plan review and query optimization.
 - Connection pooling.
-- Pagination.
-- Database replication when necessary.
+- Database read replicas or partitioning only when measured workload requirements justify them.
 
 ---
 
@@ -554,19 +508,24 @@ Potential improvements include:
 | ------ | ------------- | -------------------------- |
 | GET    | `/orders`     | Retrieve production orders |
 | POST   | `/orders`     | Create a production order  |
-| PATCH  | `/orders/:id` | Update an order's status   |
+| GET    | `/orders/:id` | Retrieve one order         |
+| PUT    | `/orders/:id` | Edit an eligible order     |
+| PATCH  | `/orders/:id` | Advance an order status    |
+| DELETE | `/orders/:id` | Delete a pending order     |
 | GET    | `/health`     | Check API availability     |
 
 ### 10.2 GET /api/orders
 
-Returns the production order list.
+Returns the production order list with pagination, optional status filtering, optional search by order number or product name, and an order summary.
 
-Future improvements:
+Query parameters:
 
-- Pagination.
-- Filtering by status.
-- Sorting by due date.
-- Searching by order number or product name.
+- `search`
+- `status`
+- `page`
+- `pageSize`
+
+Future list improvements can include additional database indexes and sorting options if workload measurements justify them.
 
 ### 10.3 POST /api/orders
 
@@ -606,7 +565,7 @@ The backend validates that the order exists and that the requested status transi
 
 ### 10.5 Response Convention
 
-**Success Response**
+#### Success Response
 
 ```json
 {
@@ -616,7 +575,7 @@ The backend validates that the order exists and that the requested status transi
 }
 ```
 
-**Error Response**
+#### Error Response
 
 ```json
 {
@@ -628,13 +587,18 @@ The backend validates that the order exists and that the requested status transi
 
 ### 10.6 HTTP Status Codes
 
-| Status | Meaning                            |
-| ------ | ---------------------------------- |
-| 200    | Successful read or update          |
-| 201    | Resource created                   |
-| 400    | Invalid input or status transition |
-| 404    | Resource not found                 |
-| 500    | Unexpected server error            |
+| Status | Code                                    | Meaning                                     |
+| ------ | --------------------------------------- | ------------------------------------------- |
+| 200    | Success codes vary                      | Successful read, update, or delete          |
+| 201    | Success response                        | Resource created                            |
+| 400    | `VALIDATION_ERROR`                      | Invalid input or status transition          |
+| 401    | `UNAUTHENTICATED`                       | Missing or invalid authentication           |
+| 403    | `FORBIDDEN`                             | Invalid CSRF token or Origin                |
+| 404    | `NOT_FOUND`                             | Resource not found                          |
+| 409    | `CONFLICT`                              | Operation violates edit/delete/status rules |
+| 413    | `PAYLOAD_TOO_LARGE`                     | Request body exceeds 100 KB                 |
+| 429    | `RATE_LIMITED` or `RATE_LIMIT_EXCEEDED` | Authentication or API limit exceeded        |
+| 500    | `INTERNAL_ERROR`                        | Unexpected server error                     |
 
 Avoid returning stack traces or internal database details to clients.
 
@@ -709,15 +673,18 @@ For this prototype:
 
 - Keep secrets and environment-specific values out of source control.
 - Commit `.env.example`, not `.env`.
-- Restrict CORS to the frontend origin during deployment.
-- Validate all request bodies.
-- Never trust client-supplied IDs or status values.
+- Restrict CORS to the configured frontend origin during deployment.
+- Validate all request bodies and route parameters with Zod strict schemas.
+- Never trust client-supplied IDs, order numbers, status, timestamps, or ownership fields.
 - Use Prisma ORM operations instead of constructing SQL from user input.
-- Add request size limits.
-- Provide centralized server error handling.
-- Avoid exposing stack traces, secrets, or database paths in API responses.
+- Enforce a `100kb` JSON request limit and return a safe `PAYLOAD_TOO_LARGE` response.
+- Use Helmet security headers and centralized server error handling.
+- Apply a global API limiter plus a stricter authentication limiter.
+- Avoid exposing stack traces, secrets, SQL, or database paths in API responses.
 
-Authentication is implemented with JWT cookies and protected backend order routes.
+Authentication uses JWTs in HttpOnly cookies and protected backend order routes. State-changing requests also require double-submit CSRF headers/cookies and matching frontend origin validation. Authorization and role-based access are not required for this shared-dashboard assessment.
+
+Production order numbers are allocated transactionally from a persisted singleton sequence. Status updates use conditional writes so concurrent requests cannot bypass the `PENDING → IN_PROGRESS → COMPLETED` transition rule.
 
 Authorization and role-based access are not required for this shared-dashboard assessment. Authorization must remain enforced on the backend rather than only in the frontend.
 
@@ -747,13 +714,12 @@ This allows the system to handle increasing traffic without scaling every part o
 
 ### 14.3 Database Optimization
 
-Potential improvements include:
+Current PostgreSQL performance features include indexes and paginated list queries. Potential improvements include:
 
-- Database indexing.
-- Connection pooling.
-- Query optimization.
-- Pagination.
-- Database replication when necessary.
+- Additional workload-specific indexes.
+- Connection pooling and query-plan review.
+- Read replicas if measured read demand requires them.
+- Database replication or partitioning only when data volume justifies the operational cost.
 
 ### 14.4 Caching
 
@@ -859,19 +825,18 @@ This avoids premature complexity while preserving flexibility to scale individua
 
 ## 17. Assumptions and Trade-offs
 
-| Area             | Assumption / Decision                                                           |
-| ---------------- | ------------------------------------------------------------------------------- |
-| Production Order | Represents a request to manufacture one product type and quantity               |
-| Product          | Product name is stored as text for this prototype                               |
-| Quantity         | Integer                                                                         |
-| Due Date         | Treated as a calendar date supplied by the user                                 |
-| Timezone         | Should be explicitly handled if operational timestamps span multiple regions    |
-| Status           | Three statuses: PENDING, IN_PROGRESS, COMPLETED                                 |
-| Workflow         | No cancellation or reopening                                                    |
-| Database         | SQLite to reduce setup overhead                                                 |
-| Future Database  | PostgreSQL when concurrency, deployment, or operational requirements justify it |
-| Architecture     | Modular Monolith rather than Microservices                                      |
-| Priority         | Clarity, correctness, and demonstrable engineering practices                    |
+| Area             | Assumption / Decision                                                        |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Production Order | Represents a request to manufacture one product type and quantity            |
+| Product          | Product name is stored as text for this prototype                            |
+| Quantity         | Integer                                                                      |
+| Due Date         | Treated as a calendar date supplied by the user                              |
+| Timezone         | Should be explicitly handled if operational timestamps span multiple regions |
+| Status           | Three statuses: PENDING, IN_PROGRESS, COMPLETED                              |
+| Workflow         | No cancellation or reopening                                                 |
+| Database         | PostgreSQL for durable deployment and concurrent access                      |
+| Architecture     | Modular Monolith rather than Microservices                                   |
+| Priority         | Clarity, correctness, and demonstrable engineering practices                 |
 
 ---
 
@@ -903,9 +868,9 @@ This approach balances development efficiency, architectural quality, and long-t
 
 ---
 
-**Project:** SuDu AI Production Order Dashboard  
-**Architecture:** Domain-Based Modular Monolith  
-**Frontend:** Vue 3 + TypeScript  
-**Backend:** Node.js + Express + TypeScript  
-**Database:** SQLite + Prisma  
+**Project:** SuDu AI Production Order Dashboard
+**Architecture:** Domain-Based Modular Monolith
+**Frontend:** Vue 3 + TypeScript
+**Backend:** Node.js + Express + TypeScript
+**Database:** PostgreSQL + Prisma
 **Documentation:** System Architecture
